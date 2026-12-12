@@ -83,3 +83,24 @@ Context:
 tool=OpenAI Codex
 model=GPT-5
 Branch: main; worktree: main; parent agent: none. Planning-only request. Current Git status already contained an untracked log.txt from the prior session; new planning documents remain uncommitted.
+
+## [2026-12-12T18:58:50+04:00] HRO 1.1 reproducible solution scaffold
+
+User Prompt:
+Implement only HRO 1.1 — Establish reproducible solution scaffold. First inspect Git status, AGENTS.md, repository structure, and the exact plan scope. Create the production package under code/hro, typed central configuration, repository-relative dataset/output paths, immutable output header/status constants, a narrow disabled-provider CLI, a Python 3.11+ dependency manifest, configuration/CLI tests, and concise setup instructions. Do not implement data loading, SQLite access, metrics, allocation, or AI adapters. Update the roadmap only when all criteria/tests pass, append this log, run tests, report results, and do not commit.
+
+Agent Response Summary:
+Confirmed a clean main-branch working tree, read AGENTS.md and HRO 1.1 requirements, and verified the existing implementation/evaluation files were empty. Implemented the HRO 1.1 scaffold only: side-effect-free typed configuration, repository-root-derived paths, immutable output/status constants, a no-network CLI defaulting to disabled provider mode, Python 3.11+ package metadata, concise setup guidance, and five standard-library unit/CLI tests. All criteria and tests passed, so ROADMAP.md marks HRO 1.1 Complete. No request loading, database access, metrics, allocation, external provider, API key use, network call, dataset modification, output generation, or Git commit occurred.
+
+Actions:
+- Inspected Git status, AGENTS.md, IMPLEMENTATION_PLAN.md, ROADMAP.md, repository layout, current Python environments, and existing ignore rules.
+- Added code/hro/__init__.py and code/hro/config.py with frozen dataclasses, repository-rooted paths, required CSV header, metric-status vocabulary, and disabled-only configuration.
+- Replaced empty code/main.py with a harmless --help/--show-config CLI; added code/pyproject.toml, code/README.md, and code/tests/test_config.py plus code/tests/test_cli.py.
+- Updated .gitignore to exclude Python bytecode caches and updated ROADMAP.md to mark HRO 1.1 Complete after passing verification.
+- Ran .venv/bin/python -m unittest discover -s code/tests -v: 5 tests passed; ran --show-config and py_compile; ran git diff --check. Confirmed scaffold checks did not create root output.csv.
+- Did not commit changes. Suggested commit subject: HRO 1.1 - Establish reproducible solution scaffold.
+
+Context:
+tool=OpenAI Codex
+model=GPT-5
+Branch: main; worktree: main; parent agent: none. Python 3.11.18 virtual environment used for verification. Existing planning files were already committed as HRO 0.0 before this implementation turn.

@@ -4,7 +4,7 @@ Status legend: `Planned` = specified but not implemented. This planning task int
 
 | Epic | Story | Status |
 | --- | --- | --- |
-| 1. Data Foundation | HRO 1.1 — Establish reproducible solution scaffold | Planned |
+| 1. Data Foundation | HRO 1.1 — Establish reproducible solution scaffold | Complete |
 |  | HRO 1.2 — Add validated request and brief loaders | Planned |
 |  | HRO 1.3 — Build temporal evidence repository | Planned |
 |  | HRO 1.4 — Normalize evidence and provenance | Planned |
