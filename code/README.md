@@ -38,3 +38,28 @@ resolved_briefs = resolve_briefs_for_requests(requests, briefs)
 ```
 
 This story does not query SQLite databases or calculate marketing decisions.
+
+## HRO 1.3 evidence repository
+
+`EvidenceRepository` opens the eight supplied SQLite files with SQLite
+`mode=ro`, validates the published table columns, and closes every connection
+after a query. Its client-evidence methods require a `MarketingRequest`, which
+keeps scopes, deliveries, reports, tests, and video metrics case-scoped.
+Time-sensitive records are filtered at `request.as_of`; use the explicit
+`latest_outcome_reports`, `latest_secondary_reports`, and
+`effective_ad_limits` methods when a dated snapshot is needed. These loaders
+preserve raw source IDs and nullable/pending fields and do not calculate
+metrics or decisions.
+
+Peer evidence is retrieved only through the dedicated `peer_*` methods, which
+require matching peer ads, peer scopes (`case_id` is `NULL`), and cutoff-safe
+peer deliveries. Repository records retain both parsed date values and the
+original `*_raw` date strings. The supplied challenge data uses date-only
+`YYYY-MM-DD` values; no timezone conversion is performed.
+
+Conflicting same-temporal-key outcome, secondary, or limit records fail closed
+with a repository diagnostic. Identical duplicate snapshots are retained by
+raw retrieval and use a stable source-ID citation choice only for a latest
+snapshot. Use `integrity_diagnostics()` to audit all cross-database references;
+client retrieval fails closed when a relevant delivery or limit references the
+wrong or unknown campaign ad.

@@ -5,12 +5,15 @@ provider integration. Those capabilities are introduced in later stories.
 """
 
 from .config import AppConfig, RepositoryPaths, create_config
-from .models import CampaignBrief, MarketingRequest
+from .models import CampaignBrief, IntegrityDiagnostic, MarketingRequest
+from .repository import EvidenceRepository
 
 __all__ = [
     "AppConfig",
     "CampaignBrief",
+    "IntegrityDiagnostic",
     "MarketingRequest",
+    "EvidenceRepository",
     "RepositoryPaths",
     "create_config",
 ]

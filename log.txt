@@ -125,3 +125,47 @@ Context:
 tool=OpenAI Codex
 model=GPT-5
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used for tests. One temporary test-fixture writer issue and one incorrect relative virtual-environment smoke-command path were corrected before the final successful verification.
+
+## [2026-12-12T20:04:39+04:00] HRO 1.3 cutoff-safe evidence repository
+
+User Prompt:
+Implement only HRO 1.3 — Build temporal evidence repository. Read project/challenge documents and existing loaders first. Add a read-only case-scoped repository for all eight SQLite evidence databases, parameterized retrieval methods, schema/missing-database errors, report cutoff enforcement, effective ad-limit handling, latest snapshots selected by timestamps, peer/client separation, synthetic and real integration tests, documentation, roadmap/log updates, and no automatic commit. Do not implement metrics, allocation, free-text terms, AI, or HRO 1.4.
+
+Agent Response Summary:
+Inspected the HRO 1.3 contract, existing code/tests/log, all eight actual SQLite schemas, row counts, temporal ranges, and campaign/peer catalog relationships. Added a read-only EvidenceRepository that opens each database through SQLite URI mode=ro, validates required table columns, closes connections/cursors, and uses parameterized queries. It returns typed source records for case scopes, deliveries, campaign/delivered/peer ads, outcome/secondary reports, ad limits, A/B assignments, and video segments. Client evidence is limited to the request's case scopes and cutoff; reports retain nullable pending values and all eligible snapshots, while explicit latest/effective methods choose timestamp-based snapshots. All acceptance checks passed, so ROADMAP.md marks HRO 1.3 Complete. No datasets/databases/media were modified, no decision logic or AI was added, and no commit occurred.
+
+Actions:
+- Read AGENTS.md, HRO 1.3 plan, ROADMAP.md, problem statement, existing HRO modules/tests/log, actual schemas, table row counts, temporal data patterns, and peer-ad catalog records.
+- Added code/hro/repository.py and code/tests/test_repository.py; extended code/hro/models.py with typed evidence records; exported EvidenceRepository and documented its usage/read-only/cutoff behavior.
+- Added synthetic fixtures covering all eight schemas, read-only write rejection, parameterized lookup, case isolation, joins, latest snapshots, future exclusion, pending/settling values, effective/future limits, missing records, malformed schemas, and peer/client separation.
+- Ran .venv/bin/python -m unittest discover -s code/tests -v: 23 tests passed; ran py_compile and git diff --check.
+- Ran real integration smoke checks: all eight schemas validated; database rows were case_scopes=1239, delivery_report=2155, ads=221, outcome_reports=4571, secondary_reports=2193, ad_limits=792, ab_tests=210, video_segment_metrics=594. Multiple real-case retrieval counts were recorded for case_01, case_18, and case_637.
+- Demonstrated cutoff isolation on scored case_58 (as_of 2026-08-28): 2 source outcome reports were future-dated and repository returned overlap=0.
+- Did not commit changes. Suggested commit subject: HRO 1.3 - Add cutoff-safe evidence repository.
+
+Context:
+tool=OpenAI Codex
+model=GPT-5
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used. Scope intentionally stopped after HRO 1.3; HRO 1.4 evidence normalization/provenance remains unimplemented.
+
+## [2026-12-12T20:28:52+04:00] HRO 1.3 adversarial-review remediation
+
+User Prompt:
+Resolve the independent HRO 1.3 review findings without rewriting the repository: add peer performance retrieval, detect conflicting temporal ties, audit orphaned relationships with explicit diagnostics or client fail-closed behavior, preserve raw date strings with parsed dates, retain existing safe behavior, add tests/integration checks, update the roadmap only after success, append this log, do not commit, and do not begin HRO 1.4.
+
+Agent Response Summary:
+Read the HRO 1.3 contract, current repository/models/tests, AGENTS.md, roadmap, and log. Hardened the existing repository rather than replacing it. Added peer-only scopes, deliveries, outcome/secondary reports, A/B assignments, and video metrics selected through campaign peer ads plus NULL-case peer scopes, with the same cutoff rules and explicit peer provenance. Added raw date strings beside parsed date values. Added fail-closed detection for conflicting outcome/secondary/limit same-temporal-key payloads; identical ties retain raw records and choose a documented stable source-ID citation for latest snapshots. Added all-database integrity diagnostics and case-relevant client fail-closed checks for invalid delivery/limit ad links. Expanded synthetic and real integration tests. All criteria passed, so HRO 1.3 remains Complete. No datasets, databases, media, HRO 1.4 code, or commits were changed.
+
+Actions:
+- Added peer retrieval methods and peer provenance to code/hro/repository.py and typed evidence models/raw temporal fields/integrity diagnostics to code/hro/models.py.
+- Added temporal-conflict and integrity exceptions, global integrity_diagnostics(), client-scoped fail-closed validation, and documented deterministic behavior for identical ties.
+- Extended code/tests/test_repository.py with peer performance/cutoff/isolation coverage, conflicting and identical outcome/secondary/limit ties, raw-date checks, and deliberately broken cross-database reference diagnostics.
+- Updated code/hro/__init__.py and code/README.md with exported diagnostics and repository temporal/peer/integrity behavior; marked HRO 1.3 Complete in ROADMAP.md.
+- Ran .venv/bin/python -m unittest discover -s code/tests -v: 27 tests passed; ran py_compile and git diff --check.
+- Ran all-eight-database integration: schema validation passed, integrity_diagnostics=0, and 15 sample requests with peer campaigns returned peer performance with client_peer_delivery_overlap=0 for every non-empty peer result.
+- Did not commit changes. Suggested commit subject remains: HRO 1.3 - Add cutoff-safe evidence repository.
+
+Context:
+tool=OpenAI Codex
+model=GPT-5
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used. Scope intentionally stopped after HRO 1.3 remediation; HRO 1.4 remains unimplemented.

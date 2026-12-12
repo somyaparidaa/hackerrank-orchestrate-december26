@@ -86,3 +86,144 @@ class CampaignBrief:
             raw_content=raw_content,
             source_path=source_path,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class CaseScope:
+    """One scope record supplied for a request case."""
+
+    scope_id: str
+    case_id: str | None
+    country: str
+    region: str | None
+    audience: str
+    platform: str
+    channel: str
+    device: str | None
+    os: str | None
+    language: str | None
+    age_band: str | None
+    eligible: bool | None
+    max_spend_usd: Decimal | None
+    provenance: Literal["client", "peer"]
+
+
+@dataclass(frozen=True, slots=True)
+class Delivery:
+    """One historical delivery record."""
+
+    delivery_id: str
+    scope_id: str
+    delivery_date: date
+    delivery_date_raw: str
+    impressions: int
+    clicks: int
+    interactions: int | None
+    video_starts: int | None
+    spend_usd: Decimal
+    ad_id: str
+    provenance: Literal["client", "peer"]
+
+
+@dataclass(frozen=True, slots=True)
+class Ad:
+    """One campaign or peer creative catalog record."""
+
+    ad_id: str
+    campaign_id: str
+    ad_copy: str | None
+    cta: str | None
+    media_path: str
+    ad_source: Literal["campaign", "peer"]
+    brand: str
+
+
+@dataclass(frozen=True, slots=True)
+class OutcomeReport:
+    """One untouched outcome/funnel reporting snapshot."""
+
+    report_id: str
+    delivery_id: str
+    event: str
+    stage: str
+    count: int | None
+    reported_on: date
+    reported_on_raw: str
+    settles_on: date | None
+    settles_on_raw: str | None
+    measurement_definition: str | None
+    provenance: Literal["client", "peer"]
+
+
+@dataclass(frozen=True, slots=True)
+class SecondaryReport:
+    """One untouched secondary-metric reporting snapshot."""
+
+    report_id: str
+    delivery_id: str
+    metric: str
+    numerator: int | None
+    denominator: int | None
+    window_days: int
+    reported_on: date
+    reported_on_raw: str
+    settles_on: date | None
+    settles_on_raw: str | None
+    provenance: Literal["client", "peer"]
+
+
+@dataclass(frozen=True, slots=True)
+class AdLimit:
+    """One dated spend/capacity constraint record."""
+
+    limit_id: str
+    scope_id: str
+    ad_id: str
+    max_spend_usd: Decimal | None
+    remaining_capacity: int | None
+    effective_on: date
+    effective_on_raw: str
+    reported_on: date
+    reported_on_raw: str
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class AbTestAssignment:
+    """One delivered test-arm assignment record."""
+
+    comparison_id: str
+    arm_id: str
+    delivery_id: str
+    assignment_method: str
+    changed_element: str
+    held_fixed: str
+    reported_on: date
+    reported_on_raw: str
+    provenance: Literal["client", "peer"]
+
+
+@dataclass(frozen=True, slots=True)
+class VideoSegmentMetric:
+    """One video engagement measurement window."""
+
+    segment_report_id: str
+    delivery_id: str
+    segment_start_ms: int
+    segment_end_ms: int
+    playbacks_at_start: int
+    playbacks_at_end: int
+    cta_clicks: int | None
+    reported_on: date
+    reported_on_raw: str
+    provenance: Literal["client", "peer"]
+
+
+@dataclass(frozen=True, slots=True)
+class IntegrityDiagnostic:
+    """A cross-database reference that cannot be resolved safely."""
+
+    source_database: str
+    source_id: str
+    relationship: str
+    referenced_id: str
