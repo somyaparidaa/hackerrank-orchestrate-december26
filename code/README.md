@@ -178,5 +178,46 @@ analyzed comparison separates `isolated_single_element`, `whole_ad_confounded`,
 `incomplete_pending`, and `invalid_design` attribution boundaries, reports both
 arms and exact counts without claiming statistical significance, and keeps peer
 benchmarks strictly non-fundable (`can_drive_funding_decision=False`).
-Natural-language request directive parsing and allocation remain deferred to
-HRO 2.4+.
+Natural-language request directive parsing is implemented in HRO 2.4; budget
+allocation remains deferred to Epic 3+.
+
+## HRO 2.4 request directives
+
+Deterministically parse natural-language instructions from
+`MarketingRequest.question` into an immutable, provenance-backed
+`RequestDirectiveSpec` without using any LLM or mutating raw request text:
+
+```python
+from hro.constraints import extract_finance_value_overrides
+from hro.directives import (
+    build_question_value_overrides,
+    merge_value_overrides,
+    parse_request_directives,
+)
+from hro.eligibility import evaluate_case_eligibility
+from hro.metrics import calculate_case_metrics
+
+spec = parse_request_directives(request)
+overrides = merge_value_overrides(
+    ad_limit_overrides=extract_finance_value_overrides(graph),
+    question_overrides=build_question_value_overrides(spec, graph),
+)
+case_metrics = calculate_case_metrics(graph, value_overrides=overrides)
+eligibility = evaluate_case_eligibility(
+    graph,
+    case_metrics=case_metrics,
+    request_constraints=spec.to_request_constraints(),
+)
+```
+
+`parse_request_directives` covers objective reconciliation, outcome stage and
+snapshot rules, positive and negative signed contribution terms (kept distinct
+from HRO 2.2 `ad_limits` finance terms and strictly client-only), counting and
+deduplication rules, closed markets and placement approvals, opt-in linear
+forecast permissions, indivisible booking blocks and dated shared spend caps,
+minimum confirmed outcomes and worst-case pending cohort adjudication bounds,
+per-arm test media costs and setup fees, and calendar result deadlines.
+Ambiguous, future-dated, conflicting, custom fixed-bundle, or unrecognized
+wording emits explicit `DirectiveWarning` / `DirectiveConflict` records and
+fails closed rather than guessing defaults. Budget candidate derivation and
+allocation remain deferred to Epic 3+.

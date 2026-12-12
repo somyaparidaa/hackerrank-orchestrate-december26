@@ -225,6 +225,21 @@ def _check_scope_dimensions(
                     source_references=scope_refs,
                 )
             )
+    excluded_regions = _norm_set(request_constraints.excluded_regions)
+    if excluded_regions is not None and scope.region is not None:
+        if scope.region.strip().lower() in excluded_regions:
+            reasons.append(
+                ConstraintReason(
+                    code="scope_region_excluded",
+                    category="request_term",
+                    detail=(
+                        f"Scope {scope.scope_id} region={scope.region!r} is explicitly "
+                        f"excluded by request terms {sorted(excluded_regions)}."
+                    ),
+                    source_ids=_dedupe_str((scope.scope_id, *request_sources)),
+                    source_references=scope_refs,
+                )
+            )
     if request_constraints.allowed_languages is not None:
         allowed_raw = _norm_set(request_constraints.allowed_languages)
         allowed_base = {

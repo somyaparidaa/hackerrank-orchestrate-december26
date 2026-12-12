@@ -259,6 +259,7 @@ class RequestConstraints:
 
     allowed_countries: tuple[str, ...] | None = None
     allowed_regions: tuple[str, ...] | None = None
+    excluded_regions: tuple[str, ...] | None = None
     allowed_audiences: tuple[str, ...] | None = None
     allowed_platforms: tuple[str, ...] | None = None
     allowed_channels: tuple[str, ...] | None = None

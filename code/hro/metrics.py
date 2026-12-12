@@ -563,11 +563,6 @@ def calculate_net_value(
         status = "unavailable"
         exact = None
         rounded = None
-    elif outcome_value_usd < 0:
-        extra_diagnostics.append("negative_outcome_value_usd")
-        status = "unavailable"
-        exact = None
-        rounded = None
     elif effective_incentive < 0:
         extra_diagnostics.append("negative_incentive_cost_usd")
         status = "unavailable"
