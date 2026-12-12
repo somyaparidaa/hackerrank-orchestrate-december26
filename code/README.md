@@ -219,5 +219,39 @@ minimum confirmed outcomes and worst-case pending cohort adjudication bounds,
 per-arm test media costs and setup fees, and calendar result deadlines.
 Ambiguous, future-dated, conflicting, custom fixed-bundle, or unrecognized
 wording emits explicit `DirectiveWarning` / `DirectiveConflict` records and
-fails closed rather than guessing defaults. Budget candidate derivation and
-allocation remain deferred to Epic 3+.
+fails closed rather than guessing defaults. Candidate derivation is
+implemented in HRO 3.1; objective scoring and budget allocation remain deferred
+to HRO 3.2+.
+
+## HRO 3.1 supported funding candidates
+
+Synthesize normalized evidence graphs (HRO 1.4), cutoff-safe metrics (HRO 2.1),
+eligibility and constraints (HRO 2.2), completed comparisons and peer
+benchmarks (HRO 2.3), and request directives (HRO 2.4) into one immutable,
+deterministically ordered `CaseCandidateTable`:
+
+```python
+from hro.candidates import derive_funding_candidates
+
+table = derive_funding_candidates(graph, include_peer_benchmarks=True)
+supported = table.supported_candidates
+trace_json = table.to_trace_json()
+```
+
+Every `FundingCandidate` is strictly client-scoped (`provenance="client"`),
+carries observed-only metrics (`metrics_are_observed_only=True`, mirroring
+`forecast_permitted` without inferring projections), integrates compatible
+multi-delivery pooled A/B arms from HRO 2.3 without double counting while
+excluding invalid/unpoolable experiments (without leaking excluded foreign
+deliveries or reports into candidate provenance), enforces secondary limits,
+explicit booking blocks, blocking directive conflicts, and fail-closed
+same-date and malformed-count live-mode safety audits as hard gates, validates
+or safely recomputes precomputed `case_metrics`, `case_eligibility`, and
+`case_comparisons` against active metrics, ad coverage, and HRO 2.4 overrides
+and constraints, strips stale pre-pooling advisories once compatible arms are
+pooled, reconciles `eligibility_status` and `binding_constraints`, and
+records explicit rejection, holdout, and zero-supported-candidate reasons with
+verified `EvidenceReference` links.
+Peer benchmarks remain isolated in `table.peer_benchmarks` with
+`can_drive_funding_decision=False`. Objective-specific scoring and constrained
+budget allocation remain deferred to HRO 3.2 and HRO 3.3.

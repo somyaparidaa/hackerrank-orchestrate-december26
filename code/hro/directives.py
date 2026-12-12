@@ -162,6 +162,23 @@ _CLOSED_MARKET_PATTERNS: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"has run out of\s+([A-Z][A-Za-z\s–-]+?)\s+(?:delivery|pickup)\s+slots\b"),
 )
 
+_LANGUAGE_CUE_CODES: Final[Mapping[str, str]] = {
+    "spanish": "es",
+    "english": "en",
+    "french": "fr",
+    "german": "de",
+    "japanese": "ja",
+    "hindi": "hi",
+    "chinese": "zh",
+    "korean": "ko",
+    "portuguese": "pt",
+    "italian": "it",
+}
+_WC_LANGUAGE_TARGET_RE: Final = re.compile(
+    r"\b(?:for the\s+|require the\s+)?(spanish|english|french|german|japanese|hindi|chinese|korean|portuguese|italian)\s+(?:variant|delivery|ad|arm|cohort)\b",
+    re.IGNORECASE,
+)
+
 # Worst-case pending cohort adjudication patterns (e.g. case_642 / case_643)
 _FIXED_COHORT_RE: Final = re.compile(
     r"fixed\s+(\d+)-[a-z-]+\s+cohort:\s*(\d+)\s+have been adjudicated and\s+(\d+|[a-z]+)\s+are unresolved",
@@ -365,6 +382,8 @@ class WorstCasePendingCohortDirective:
     max_additional_tolerated: int
     worst_case_meets_limit: bool
     matched_text: str
+    target_language_code: str | None = None
+    target_ad_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -962,14 +981,15 @@ def parse_request_directives(request: MarketingRequest) -> RequestDirectiveSpec:
             booking_texts.append(sent)
             handled = True
         if "fixed booking options" in low or "cannot be prorated" in low:
-            warnings.append(
-                DirectiveWarning(
-                    code="custom_fixed_booking_options",
-                    detail="Question defines custom fixed non-proratable booking options requiring bespoke option evaluation.",
-                    matched_text=sent,
-                    source_id=case_id,
+            if not any(w.code == "custom_fixed_booking_options" for w in warnings):
+                warnings.append(
+                    DirectiveWarning(
+                        code="custom_fixed_booking_options",
+                        detail="Question defines custom fixed non-proratable booking options requiring bespoke option evaluation.",
+                        matched_text=sent,
+                        source_id=case_id,
+                    )
                 )
-            )
             booking_texts.append(sent)
             handled = True
         if "buy each option at most once" in low:
@@ -1360,6 +1380,20 @@ def parse_request_directives(request: MarketingRequest) -> RequestDirectiveSpec:
                 )
             )
             max_additional = max(0, max_total_allowed - wc_obs_events)
+            wc_joined = " ".join(wc_texts)
+            wc_lang_matches = {
+                _LANGUAGE_CUE_CODES[m.group(1).lower()]
+                for m in _WC_LANGUAGE_TARGET_RE.finditer(wc_joined)
+            }
+            if not wc_lang_matches:
+                # Also check the immediate preceding audit-target sentence (e.g. "Find the latest routing audit for the Spanish delivery.")
+                wc_lang_matches = {
+                    _LANGUAGE_CUE_CODES[m.group(1).lower()]
+                    for m in _WC_LANGUAGE_TARGET_RE.finditer(raw)
+                }
+            target_lang = next(iter(wc_lang_matches)) if len(wc_lang_matches) == 1 else None
+            wc_ad_matches = set(_AD_ID_RE.findall(wc_joined))
+            target_ad = next(iter(wc_ad_matches)) if len(wc_ad_matches) == 1 else None
             worst_case_dir = WorstCasePendingCohortDirective(
                 cohort_size=wc_cohort_size,
                 adjudicated_count=wc_adj,
@@ -1371,7 +1405,9 @@ def parse_request_directives(request: MarketingRequest) -> RequestDirectiveSpec:
                 worst_case_rate_pct=round_metric(worst_exact, 2),
                 max_additional_tolerated=max_additional,
                 worst_case_meets_limit=(worst_exact <= wc_limit_pct),
-                matched_text=" ".join(wc_texts),
+                matched_text=wc_joined,
+                target_language_code=target_lang,
+                target_ad_id=target_ad,
             )
 
     # Compute total test cost ONLY when per-arm cost, arm count, and setup fee are unambiguous
