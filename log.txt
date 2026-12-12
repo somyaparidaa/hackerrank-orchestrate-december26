@@ -104,3 +104,24 @@ Context:
 tool=OpenAI Codex
 model=GPT-5
 Branch: main; worktree: main; parent agent: none. Python 3.11.18 virtual environment used for verification. Existing planning files were already committed as HRO 0.0 before this implementation turn.
+
+## [2026-12-12T19:51:18+04:00] HRO 1.2 validated request and brief loaders
+
+User Prompt:
+Implement only HRO 1.2 — Add validated request and brief loaders. Read the challenge/project documents and existing scaffold first. Add typed models and read-only loaders for the 500 scored and 37 sample request CSVs, validate the actual schema/dates/numerics/nullable fields/objectives/operators/unique case IDs, preserve question text, parse and validate campaign Markdown briefs, resolve requests to briefs, add required tests and documentation, update the roadmap only after success, append this log, and do not commit or start HRO 1.3.
+
+Agent Response Summary:
+Inspected the HRO 1.2 specification, challenge contract, existing package/tests/log, actual request schema and values, and the 30 brief Markdown formats. Implemented typed MarketingRequest and CampaignBrief models plus read-only CSV/Markdown loaders. The loader validates required columns, dates, non-negative finite numeric values, nullable monetary values, known objectives/operators, unique case IDs, required brief headings/metadata/budget fields, and request-to-brief consistency. Original request questions and raw Markdown are retained exactly. All acceptance tests and real-input smoke checks passed, so ROADMAP.md marks HRO 1.2 Complete. No SQLite access, metric calculation, allocation, creative analysis, AI integration, dataset modification, output generation, or commit occurred.
+
+Actions:
+- Read AGENTS.md, HRO 1.2 in IMPLEMENTATION_PLAN.md, ROADMAP.md, problem_statement.md, current code/tests, log.txt, request CSV headers/value distributions, and all brief section conventions.
+- Added code/hro/models.py, code/hro/io.py, and code/hro/briefs.py; updated code/hro/__init__.py and code/README.md; added code/tests/test_io.py; marked HRO 1.2 Complete in ROADMAP.md.
+- Ran .venv/bin/python -m unittest discover -s code/tests -v: 15 tests passed.
+- Ran a loader smoke check: scored_requests=500, sample_requests=37, campaign_briefs=30, scored_briefs_resolved=500, sample_briefs_resolved=37, validation_warnings=0.
+- Ran py_compile and git diff --check; confirmed no root output.csv was created.
+- Did not commit changes. Suggested commit subject: HRO 1.2 - Add validated marketing request loader.
+
+Context:
+tool=OpenAI Codex
+model=GPT-5
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used for tests. One temporary test-fixture writer issue and one incorrect relative virtual-environment smoke-command path were corrected before the final successful verification.
