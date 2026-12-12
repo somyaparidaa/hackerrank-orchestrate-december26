@@ -154,3 +154,29 @@ categorized rejection reasons and source provenance, and surfaces unverified
 visual requirements as explicit advisories without fabricating visual claims.
 A/B comparison pooling, natural-language question directive parsing, and
 allocation remain deferred to HRO 2.3+.
+
+## HRO 2.3 completed comparisons and peer benchmarks
+
+Analyze cutoff-safe completed A/B comparisons, pool compatible multi-delivery
+arms from raw counts, and gate peer benchmarks on comparable goal, audience,
+market/platform, and measurement window:
+
+```python
+from hro.comparisons import analyze_case_comparisons
+
+comparisons = analyze_case_comparisons(graph, include_peer=True)
+analyzed = comparisons.for_comparison("ab-test_01")
+comparable_peers = comparisons.comparable_peer_benchmarks
+```
+
+Multi-delivery arms are pooled via `pool_delivery_metrics` (summing raw spend,
+qualifying outcomes, and secondary numerators/denominators rather than averaging
+rates) only when all deliveries in the arm share the same eligible scope, ad
+variant, secondary measurement window, and disjoint assignment roster.
+Contaminated or cross-scope arms remain unpoolable (`invalid_design`). Every
+analyzed comparison separates `isolated_single_element`, `whole_ad_confounded`,
+`incomplete_pending`, and `invalid_design` attribution boundaries, reports both
+arms and exact counts without claiming statistical significance, and keeps peer
+benchmarks strictly non-fundable (`can_drive_funding_decision=False`).
+Natural-language request directive parsing and allocation remain deferred to
+HRO 2.4+.

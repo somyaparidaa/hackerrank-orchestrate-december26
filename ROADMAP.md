@@ -11,7 +11,7 @@ Status legend: `Planned` = specified but not implemented. This planning task int
 |  | HRO 1.5 — Index creative assets and references | Complete |
 | 2. Marketing Intelligence and Metrics | HRO 2.1 — Calculate cutoff-safe decision metrics | Complete |
 |  | HRO 2.2 — Evaluate eligibility and operational constraints | Complete |
-|  | HRO 2.3 — Analyze completed comparisons and peer benchmarks | Planned |
+|  | HRO 2.3 — Analyze completed comparisons and peer benchmarks | Complete |
 |  | HRO 2.4 — Interpret request directives deterministically | Planned |
 | 3. Budget Decision Engine | HRO 3.1 — Derive supported funding candidates | Planned |
 |  | HRO 3.2 — Score candidates by campaign objective | Planned |

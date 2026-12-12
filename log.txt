@@ -254,3 +254,25 @@ Context:
 tool=Google Antigravity
 model=Gemini 4 Neon (High)
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 2.2; HRO 2.3+ not started; no commit performed.
+
+## [2026-12-12T22:14:48+04:00] HRO 2.3 completed A/B comparisons and peer benchmarks
+
+User Prompt:
+Implement only HRO 2.3 (Analyze completed comparisons and peer benchmarks) on `develop` following IMPLEMENTATION_PLAN.md. Inspect project documents, Epic 1, HRO 2.1, HRO 2.2, tests, and log.txt; establish baseline; verify exact multi-delivery arm pooling rules from the plan and challenge data; implement HRO 2.3 with safe arm pooling, attribution boundaries, pending/cutoff discipline, duplicate prevention, client/peer isolation, and peer comparability gating; add unit and real-data tests without regressing HRO 2.1/2.2; perform independent adversarial review; update ROADMAP.md, code/README.md, and log.txt; do not commit or push.
+
+Agent Response Summary:
+Verified clean baseline on `develop` (`3f3bbc7`, 64/64 tests passing). Audited all 98 comparisons in `ab_tests.sqlite` (196 arms: 182 single-delivery, 10 compatible multi-delivery disjoint single-scope arms, and 4 unpoolable cross-scope/roster-contaminated arms: `ab-test_219`, `ab-test_52`, `ab-test_541`, `ab-test_596`) and all 45 peer deliveries. Added `PooledMetricsResult` and `pool_delivery_metrics` to `code/hro/metrics.py` (without modifying existing HRO 2.1 calculations) to pool raw spend, raw qualifying outcomes, and raw secondary numerators/denominators while rejecting duplicate delivery IDs, mixed provenance, mixed scopes/ads, mismatched secondary metric names/windows, and conflicting unit value terms. Implemented `code/hro/comparisons.py` (`ArmAnalysis`, `AnalyzedComparison`, `PeerBenchmarkAssessment`, `CaseComparisons`, `ComparisonAnalyzer`, `analyze_comparison`, `analyze_case_comparisons`, `assess_peer_benchmarks`) and exported public APIs in `code/hro/__init__.py`. Comparisons classify attribution cleanly into `isolated_single_element`, `whole_ad_confounded`, `incomplete_pending`, and `invalid_design`, render deterministic findings reporting both arms and counts without claiming statistical significance or over-attributing confounded changes, and gate peer benchmarks on goal, audience/market/platform, and measurement window with `can_drive_funding_decision=False`. Adversarial review caught and fixed: detecting `video playback window` diffs even when CTA also differs (`ab-test_127` -> `('video playback window', 'CTA')`), eliminating redundant `"offer and CTA"` labels in `held_fixed`, tightening peer comparability to check region and platform (`case_01` Dunkin' `delivery_724` comparable vs `delivery_725` Providence/Instagram rejected), recording `excluded_future_arm_assignments` when only part of a comparison is future-dated, and guarding secondary metric name consistency in `pool_delivery_metrics`. All 70 tests pass (including 270/270 HRO 2.1 sample metrics and 59/59 HRO 2.2 sample allocations unchanged), and all 537 real cases (98 comparisons + 812 peer benchmark evaluations) completed deterministically in 0.250s. Updated ROADMAP.md (HRO 2.3 Complete) and code/README.md. No datasets/media modified and no commit performed.
+
+Actions:
+- Verified baseline on `develop` (`3f3bbc7`): 64/64 tests passed in 3.247s; `py_compile` and `git diff --check` clean.
+- Audited all 98 A/B tests, 14 multi-delivery arms, and 45 peer deliveries across `dataset/*.sqlite`.
+- Added `PooledMetricsResult` and `pool_delivery_metrics` to `code/hro/metrics.py`.
+- Created `code/hro/comparisons.py` and exported public HRO 2.3 symbols in `code/hro/__init__.py`.
+- Created `code/tests/test_comparisons.py` covering single-delivery isolated vs confounded tests, compatible multi-delivery raw-count pooling (proving difference from naive rate averaging), unpoolable contaminated/cross-scope arms, duplicate delivery rejection, pending/incomplete and future comparison exclusion, peer comparability matrix and client/peer isolation, immutability/determinism, worked samples (`case_01`, `case_32`), and real multi-delivery/confounded scored cases (`case_161`, `case_58`, `case_219`, `case_52`, `case_541`, `case_596`, `case_638`, `case_641`, `case_127`).
+- Ran full suite (70/70 passed), `py_compile`, `git diff --check`, and 537-case determinism/invariant check (`graph=9.67s`, `comp=0.250s`, `total_comparisons=98`, `attr={isolated_single_element:55, whole_ad_confounded:27, incomplete_pending:12, invalid_design:4}`, `pool={single_delivery:182, pooled:10, unpoolable:4}`, `peer_comparable={False:811, True:1}`, `missing_prov=0`, `sig_claims=0`).
+- Updated `ROADMAP.md` (HRO 2.3 -> Complete) and documented HRO 2.3 in `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini 4 Neon (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 2.3; HRO 2.4+ not started; no commit performed.

@@ -4,6 +4,21 @@ This scaffold deliberately contains no data retrieval, decision logic, or AI
 provider integration. Those capabilities are introduced in later stories.
 """
 
+from .comparisons import (
+    AnalyzedComparison,
+    ArmAnalysis,
+    AttributionScope,
+    CaseComparisons,
+    ComparisonAnalyzer,
+    ComparisonConflictError,
+    ComparisonError,
+    ComparisonProvenanceError,
+    PeerBenchmarkAssessment,
+    PoolingStatus,
+    analyze_case_comparisons,
+    analyze_comparison,
+    assess_peer_benchmarks,
+)
 from .config import AppConfig, RepositoryPaths, create_config
 from .constraints import (
     ConstraintConflictError,
@@ -38,20 +53,30 @@ from .metrics import (
     MetricResult,
     MetricValueOverride,
     MetricsCalculator,
+    PooledMetricsResult,
     SecondaryMetricResult,
     calculate_case_metrics,
     calculate_delivery_metrics,
+    pool_delivery_metrics,
 )
 from .models import CampaignBrief, IntegrityDiagnostic, MarketingRequest, MetricStatus, MetricUnit
 from .repository import EvidenceRepository
 
 __all__ = [
+    "AnalyzedComparison",
     "AppConfig",
+    "ArmAnalysis",
+    "AttributionScope",
     "CalculationRecord",
     "CampaignBrief",
     "CandidateEligibility",
+    "CaseComparisons",
     "CaseEligibility",
     "CaseMetrics",
+    "ComparisonAnalyzer",
+    "ComparisonConflictError",
+    "ComparisonError",
+    "ComparisonProvenanceError",
     "ConstraintConflictError",
     "ConstraintError",
     "ConstraintProvenanceError",
@@ -72,6 +97,9 @@ __all__ = [
     "MetricValueOverride",
     "MetricsCalculator",
     "ParsedLimitTerms",
+    "PeerBenchmarkAssessment",
+    "PooledMetricsResult",
+    "PoolingStatus",
     "RequestConstraints",
     "ResolvedAdLimit",
     "ScopeConstraintSummary",
@@ -80,6 +108,9 @@ __all__ = [
     "EvidenceGraph",
     "EvidenceGraphBuilder",
     "RepositoryPaths",
+    "analyze_case_comparisons",
+    "analyze_comparison",
+    "assess_peer_benchmarks",
     "create_config",
     "build_evidence_graph",
     "build_creative_catalog",
@@ -89,5 +120,6 @@ __all__ = [
     "evaluate_case_eligibility",
     "extract_finance_value_overrides",
     "parse_ad_limit_reason",
+    "pool_delivery_metrics",
     "resolve_ad_limit",
 ]

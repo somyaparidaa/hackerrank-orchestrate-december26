@@ -1750,3 +1750,285 @@ def calculate_case_metrics(
     return MetricsCalculator(
         exclude_operational_dashboard_exports=exclude_operational_dashboard_exports
     ).calculate(graph, include_peer=include_peer, value_overrides=value_overrides)
+
+
+@dataclass(frozen=True, slots=True)
+class PooledMetricsResult:
+    """Combined primary and secondary metrics pooled across compatible deliveries."""
+
+    delivery_ids: tuple[str, ...]
+    scope_id: str
+    ad_variant_id: str
+    provenance: Literal["client", "peer"]
+    spend_usd: Decimal
+    qualifying_outcomes: int | None
+    qualifying_outcomes_status: MetricStatus
+    qualifying_outcomes_settles_on: date | None
+    qualifying_outcomes_settles_on_raw: str | None
+    primary: MetricResult
+    secondary: SecondaryMetricResult
+    diagnostics: tuple[str, ...]
+
+    def to_trace_dict(self) -> dict[str, object]:
+        """Return a deterministic JSON-ready trace dictionary."""
+        return _to_primitive(self)
+
+
+def pool_delivery_metrics(
+    delivery_metrics: Sequence[DeliveryMetrics],
+    request: MarketingRequest,
+    *,
+    value_override: MetricValueOverride | None = None,
+) -> PooledMetricsResult:
+    """Pool metrics across multiple compatible deliveries of one experiment arm.
+
+    Sums raw spend, raw qualifying outcomes, and raw secondary numerators and
+    denominators (never averaging ratios).  Rejects duplicate deliveries, mixed
+    provenance, mixed scopes, mixed ads, and conflicting value terms.
+    """
+    if not delivery_metrics:
+        raise MetricCalculationError("cannot pool an empty sequence of delivery metrics")
+
+    ordered = tuple(sorted(delivery_metrics, key=lambda item: item.delivery_id))
+    delivery_ids = tuple(item.delivery_id for item in ordered)
+    if len(delivery_ids) != len(set(delivery_ids)):
+        raise MetricConflictError(f"cannot pool duplicate delivery_ids: {delivery_ids!r}")
+
+    provenances = {item.provenance for item in ordered}
+    if len(provenances) != 1:
+        raise MetricProvenanceError(f"cannot pool mixed client/peer provenances: {sorted(provenances)!r}")
+    provenance = ordered[0].provenance
+
+    scopes = {item.scope_id for item in ordered}
+    if len(scopes) != 1:
+        raise MetricProvenanceError(
+            f"cannot pool deliveries across multiple scopes: {sorted(scopes)!r}"
+        )
+    scope_id = ordered[0].scope_id
+
+    ads = {item.ad_variant_id for item in ordered}
+    if len(ads) != 1:
+        raise MetricProvenanceError(
+            f"cannot pool deliveries across multiple ad variants: {sorted(ads)!r}"
+        )
+    ad_variant_id = ordered[0].ad_variant_id
+
+    if any(item.secondary.name != request.secondary_metric for item in ordered):
+        raise MetricProvenanceError(
+            f"cannot pool deliveries with mismatched secondary metric names (expected {request.secondary_metric!r})"
+        )
+
+    as_of_raw = request.as_of.isoformat()
+    total_spend = sum((item.spend_usd for item in ordered), Decimal("0"))
+    primary_source_ids = _dedupe_str(
+        [sid for item in ordered for sid in (item.delivery_id, *item.primary.calculation.source_ids)]
+    )
+    primary_source_refs = _dedupe_refs(
+        [ref for item in ordered for ref in item.primary.calculation.source_references]
+    )
+    diagnostics: list[str] = ["pooled_multi_delivery_arm"] if len(ordered) > 1 else []
+
+    # 1. Pool qualifying outcomes without coercing pending/unavailable to zero
+    outcome_statuses = [item.qualifying_outcomes_status for item in ordered]
+    pending_outcome_dates = [
+        item.qualifying_outcomes_settles_on
+        for item in ordered
+        if item.qualifying_outcomes_status == "pending" and item.qualifying_outcomes_settles_on is not None
+    ]
+    if "pending" in outcome_statuses:
+        pooled_outcomes: int | None = None
+        pooled_outcome_status: MetricStatus = "pending"
+        pooled_outcome_settles = max(pending_outcome_dates) if pending_outcome_dates else None
+    elif "unavailable" in outcome_statuses or any(item.qualifying_outcomes is None for item in ordered):
+        pooled_outcomes = None
+        pooled_outcome_status = "unavailable"
+        pooled_outcome_settles = None
+    elif "partial_window" in outcome_statuses:
+        pooled_outcomes = sum(item.qualifying_outcomes for item in ordered if item.qualifying_outcomes is not None)
+        pooled_outcome_status = "partial_window"
+        pooled_outcome_settles = None
+    else:
+        pooled_outcomes = sum(item.qualifying_outcomes for item in ordered if item.qualifying_outcomes is not None)
+        pooled_outcome_status = "confirmed"
+        pooled_outcome_settles = None
+
+    if request.objective == "cost_per_outcome":
+        pooled_primary = calculate_cost_per_outcome(
+            spend_usd=total_spend,
+            qualifying_outcomes=pooled_outcomes,
+            outcome_status=pooled_outcome_status,
+            source_ids=primary_source_ids,
+            source_references=primary_source_refs,
+            as_of_raw=as_of_raw,
+            diagnostics=diagnostics,
+        )
+    elif request.objective == "max_confirmed_outcomes":
+        pooled_primary = calculate_outcome_count(
+            qualifying_outcomes=pooled_outcomes,
+            outcome_status=pooled_outcome_status,
+            name="max_confirmed_outcomes",
+            source_ids=primary_source_ids,
+            source_references=primary_source_refs,
+            as_of_raw=as_of_raw,
+            diagnostics=diagnostics,
+        )
+    else:  # net_value
+        if value_override is not None:
+            eff_val = (
+                value_override.outcome_value_usd
+                if value_override.outcome_value_usd is not None
+                else request.outcome_value_usd
+            )
+            eff_inc = (
+                value_override.incentive_cost_usd
+                if value_override.incentive_cost_usd is not None
+                else request.incentive_cost_usd
+            )
+            nv_source_ids = _dedupe_str((*primary_source_ids, request.case_id, *value_override.source_ids))
+            nv_source_refs = _dedupe_refs((*primary_source_refs, *value_override.source_references))
+        else:
+            raw_vals = {item.primary.calculation.inputs.get("outcome_value_usd") for item in ordered}
+            raw_incs = {item.primary.calculation.inputs.get("incentive_cost_usd") for item in ordered}
+            if len(raw_vals) > 1 or len(raw_incs) > 1:
+                raise MetricConflictError(
+                    f"cannot pool net_value deliveries with conflicting unit value terms: "
+                    f"outcome_values={sorted(str(v) for v in raw_vals)!r}"
+                )
+            only_val = next(iter(raw_vals))
+            only_inc = next(iter(raw_incs))
+            eff_val = None if only_val is None else Decimal(str(only_val))
+            eff_inc = None if only_inc is None else Decimal(str(only_inc))
+            nv_source_ids = _dedupe_str((*primary_source_ids, request.case_id))
+            nv_source_refs = primary_source_refs
+        pooled_primary = calculate_net_value(
+            spend_usd=total_spend,
+            qualifying_outcomes=pooled_outcomes,
+            outcome_status=pooled_outcome_status,
+            outcome_value_usd=eff_val,
+            incentive_cost_usd=eff_inc,
+            source_ids=nv_source_ids,
+            source_references=nv_source_refs,
+            as_of_raw=as_of_raw,
+            diagnostics=diagnostics,
+        )
+
+    # 2. Pool secondary metric from raw numerators and denominators (never average rates)
+    sec_source_ids = _dedupe_str(
+        [sid for item in ordered for sid in item.secondary.calculation.source_ids]
+    )
+    sec_source_refs = _dedupe_refs(
+        [ref for item in ordered for ref in item.secondary.calculation.source_references]
+    )
+    sec_statuses = [item.secondary.status for item in ordered]
+    sec_diags = list(diagnostics)
+    pending_sec_dates = [
+        item.secondary.settles_on
+        for item in ordered
+        if item.secondary.status == "pending" and item.secondary.settles_on is not None
+    ]
+    window_days_set = {
+        item.secondary.window_days for item in ordered if item.secondary.window_days is not None
+    }
+
+    if "pending" in sec_statuses:
+        pooled_sec_status: MetricStatus = "pending"
+        pooled_num: int | None = None
+        pooled_den: int | None = (
+            sum(item.secondary.denominator for item in ordered if item.secondary.denominator is not None)
+            if all(item.secondary.denominator is not None for item in ordered)
+            else None
+        )
+        pooled_window = next(iter(window_days_set)) if len(window_days_set) == 1 else None
+        pooled_sec_settles = max(pending_sec_dates) if pending_sec_dates else None
+    elif any(status != "confirmed" for status in sec_statuses):
+        pooled_sec_status = "unavailable"
+        pooled_num = None
+        pooled_den = None
+        pooled_window = next(iter(window_days_set)) if len(window_days_set) == 1 else None
+        pooled_sec_settles = None
+    elif len(window_days_set) > 1:
+        pooled_sec_status = "unavailable"
+        pooled_num = None
+        pooled_den = None
+        pooled_window = None
+        pooled_sec_settles = None
+        sec_diags.append("mismatched_secondary_window_days")
+    else:
+        pooled_sec_status = "confirmed"
+        pooled_num = sum(item.secondary.numerator for item in ordered if item.secondary.numerator is not None)
+        pooled_den = sum(item.secondary.denominator for item in ordered if item.secondary.denominator is not None)
+        pooled_window = next(iter(window_days_set)) if window_days_set else None
+        pooled_sec_settles = None
+
+    sec_rate = calculate_rate(
+        name=request.secondary_metric,
+        numerator=pooled_num,
+        denominator=pooled_den,
+        status_hint=pooled_sec_status,
+        allow_numerator_gt_denominator=False,
+        source_ids=sec_source_ids,
+        source_references=sec_source_refs,
+        as_of_raw=as_of_raw,
+        diagnostics=sec_diags,
+    )
+    meets_limit, headroom_pct = evaluate_secondary_limit(
+        exact_rate_pct=sec_rate.exact_value,
+        status=sec_rate.status,
+        operator=request.secondary_operator,
+        limit_pct=request.secondary_limit_pct,
+    )
+    sec_calc = CalculationRecord.create(
+        formula=sec_rate.calculation.formula,
+        inputs={
+            **sec_rate.calculation.inputs,
+            "window_days": pooled_window,
+            "operator": request.secondary_operator,
+            "limit_pct": str(request.secondary_limit_pct),
+            "delivery_count": len(ordered),
+        },
+        exact_result=sec_rate.calculation.exact_result,
+        rounded_result=sec_rate.calculation.rounded_result,
+        rounding_mode=sec_rate.calculation.rounding_mode,
+        decimal_places=sec_rate.calculation.decimal_places,
+        source_ids=sec_rate.calculation.source_ids,
+        source_references=sec_rate.calculation.source_references,
+        as_of_raw=sec_rate.calculation.as_of_raw,
+        diagnostics=sec_rate.calculation.diagnostics,
+    )
+    pooled_secondary = SecondaryMetricResult(
+        name=request.secondary_metric,
+        value=sec_rate.value,
+        exact_value=sec_rate.exact_value,
+        unit="percent",
+        status=sec_rate.status,
+        operator=request.secondary_operator,
+        limit_pct=request.secondary_limit_pct,
+        meets_limit=meets_limit,
+        headroom_pct=headroom_pct,
+        numerator=pooled_num,
+        denominator=pooled_den,
+        window_days=pooled_window,
+        settles_on=pooled_sec_settles,
+        settles_on_raw=None if pooled_sec_settles is None else pooled_sec_settles.isoformat(),
+        calculation=sec_calc,
+    )
+
+    combined_diags = _dedupe_str(
+        (*diagnostics, *pooled_primary.calculation.diagnostics, *pooled_secondary.calculation.diagnostics)
+    )
+    return PooledMetricsResult(
+        delivery_ids=delivery_ids,
+        scope_id=scope_id,
+        ad_variant_id=ad_variant_id,
+        provenance=provenance,
+        spend_usd=total_spend,
+        qualifying_outcomes=pooled_outcomes,
+        qualifying_outcomes_status=pooled_outcome_status,
+        qualifying_outcomes_settles_on=pooled_outcome_settles,
+        qualifying_outcomes_settles_on_raw=(
+            None if pooled_outcome_settles is None else pooled_outcome_settles.isoformat()
+        ),
+        primary=pooled_primary,
+        secondary=pooled_secondary,
+        diagnostics=combined_diags,
+    )
