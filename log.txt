@@ -233,3 +233,24 @@ Context:
 tool=Google Antigravity
 model=Gemini 4 Neon (High)
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 2.1; HRO 2.2+ not started; no commit performed.
+
+## [2026-12-12T22:00:59+04:00] HRO 2.2 eligibility and operational constraints
+
+User Prompt:
+Implement only HRO 2.2 (Evaluate eligibility and operational constraints) on `develop` following IMPLEMENTATION_PLAN.md. Inspect project documents, Epic 1 and HRO 2.1 code/tests, and log.txt; clarify HRO 2.2 scope including whether free-text contract terms / `MetricValueOverride` belong in HRO 2.2; establish baseline; implement HRO 2.2 only; add unit and real-data tests without regressing HRO 2.1's 37 worked-sample metrics; perform adversarial review; update ROADMAP.md, code/README.md, and log.txt; do not commit or push.
+
+Agent Response Summary:
+Verified clean baseline on `develop` (`e0ec0af`, 55/55 tests passing). Confirmed from IMPLEMENTATION_PLAN.md that HRO 2.2 owns structured eligibility/cap enforcement and strict operational contract clauses in `ad_limits.reason` (indivisible blocks, approved signed finance terms producing validated `MetricValueOverride` objects, and explicit CTA/media-format/body-copy language rules), while natural-language question-text directive parsing (including question-only contribution terms) belongs to HRO 2.4 (`directives.py`). Implemented `code/hro/constraints.py` and `code/hro/eligibility.py` and exported public APIs in `code/hro/__init__.py`. Structured facts (`scope.eligible`, campaign ownership, client/peer provenance, scope cap, active cutoff-safe `ad_limits`, `remaining_capacity`, and `budget_usd`) are evaluated before parsing strict operational clauses from active `ad_limits.reason`. Candidates distinguish `eligible_supported`, `eligible_but_unsupported`, and `ineligible`, expose `feasible_max_spend_usd` and `operational_max_spend_usd`, retain categorized rejection/warning reasons with `EvidenceReference` provenance, and keep unverified visual requirements as explicit advisories without fabricating visual assertions. Adversarial review audited all 792 `ad_limits` rows and all 500 scored requests, catching and fixing: a negated `"replaces the caption-only placement"` false positive in text-only detection, missing `"accepts exactly one image"` (`single_image`) format enforcement (catching `case_188` `ad_33`), and an advisory warning when precomputed metrics omit an available approved finance override. All 64 unit/integration tests pass (including all 270 HRO 2.1 sample metrics and all 59 funded sample allocations across the 37 worked samples) and all 500 scored cases completed deterministically in 0.280s. Updated ROADMAP.md (HRO 2.2 Complete) and code/README.md. No datasets/media modified and no commit performed.
+
+Actions:
+- Established clean baseline on `develop` (`e0ec0af`): 55/55 tests passed in 2.377s; `py_compile` and `git diff --check` clean.
+- Audited all 792 `ad_limits.sqlite` rows, `case_scopes.sqlite` languages/caps, and non-Latin `ads.sqlite` copy.
+- Created `code/hro/constraints.py` (limit resolution, strict `ad_limits.reason` clause parser, `extract_finance_value_overrides`, language/format helpers, `RequestConstraints`) and `code/hro/eligibility.py` (`CandidateEligibility`, `CaseEligibility`, `EligibilityEvaluator`, `evaluate_candidate_eligibility`, `evaluate_case_eligibility`), re-exporting public APIs in `code/hro/__init__.py`.
+- Created `code/tests/test_eligibility.py` covering scope/ad/budget caps, zero-cap/capacity blocks, superseded/future limits, `ineligible` vs `eligible_but_unsupported` vs `eligible_supported`, language/audience/format/CTA/visual rules, indivisible blocks, signed finance `MetricValueOverride` extraction, constraint conflicts, client/peer isolation, adversarial review cases, all 37 worked-sample allocations (59 funded rows), and real scored cases (`case_59`, `case_388`, `case_36`).
+- Ran full suite (64/64 passed in 3.336s), `py_compile`, `git diff --check`, and 500-case real-data determinism/invariant audit (`graph=9.67s`, `elig=0.280s`, `eligible_supported=910`, `eligible_but_unsupported=65`, `ineligible=599`, `extracted_finance_overrides=20`, `indivisible_blocks=40`, `creative_rejects=10`, `conflicts=0`).
+- Updated `ROADMAP.md` (HRO 2.2 -> Complete) and documented HRO 2.2 in `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini 4 Neon (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 2.2; HRO 2.3+ not started; no commit performed.

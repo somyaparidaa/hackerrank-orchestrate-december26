@@ -129,3 +129,28 @@ coercing unknown values to zero. Every derived metric includes a reproducible
 `CalculationRecord` with exact inputs, formula, source IDs, and
 `EvidenceReference` links. Eligibility, constraint parsing, A/B analysis, and
 allocation remain deferred to HRO 2.2+.
+
+## HRO 2.2 eligibility and operational constraints
+
+Evaluate client funding eligibility, spend ceilings, and operational constraints
+directly from an immutable `EvidenceGraph` and HRO 2.1 metrics:
+
+```python
+from hro.eligibility import evaluate_case_eligibility
+
+eligibility = evaluate_case_eligibility(graph)
+allocatable = eligibility.allocatable_candidates
+```
+
+Structured facts (`scope.eligible`, campaign ownership, scope caps, active
+cutoff-safe `ad_limits`, remaining capacity, and remaining budget) are enforced
+before parsing strict operational clauses from active `ad_limits.reason`
+records (indivisible booking blocks, approved signed finance contribution terms
+emitted as validated `MetricValueOverride` objects, and explicit media-format,
+CTA, and body-copy language rules). Every candidate distinguishes
+`eligible_supported`, `eligible_but_unsupported`, and `ineligible`, exposes
+numeric `feasible_max_spend_usd` and `operational_max_spend_usd`, preserves
+categorized rejection reasons and source provenance, and surfaces unverified
+visual requirements as explicit advisories without fabricating visual claims.
+A/B comparison pooling, natural-language question directive parsing, and
+allocation remain deferred to HRO 2.3+.
