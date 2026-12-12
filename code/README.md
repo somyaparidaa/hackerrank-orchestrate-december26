@@ -63,3 +63,25 @@ raw retrieval and use a stable source-ID citation choice only for a latest
 snapshot. Use `integrity_diagnostics()` to audit all cross-database references;
 client retrieval fails closed when a relevant delivery or limit references the
 wrong or unknown campaign ad.
+
+## HRO 1.4 evidence graphs
+
+Build one immutable, citation-ready graph from a validated request, its loaded
+briefs, and the repository. Peer evidence is intentionally opt-in and remains
+in a separate graph branch:
+
+```python
+from hro.evidence import build_evidence_graph
+
+graph = build_evidence_graph(
+    requests[0],
+    EvidenceRepository(config.paths),
+    briefs,
+    include_peer=True,
+)
+trace_json = graph.to_trace_json()
+```
+
+The graph preserves source IDs, parent relationships, parsed/raw dates, null
+values, and stable evidence references. It only normalizes already cutoff-safe
+repository records; it performs no metric or allocation calculation.

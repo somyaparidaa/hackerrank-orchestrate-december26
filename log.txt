@@ -169,3 +169,23 @@ Context:
 tool=OpenAI Codex
 model=GPT-5
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used. Scope intentionally stopped after HRO 1.3 remediation; HRO 1.4 remains unimplemented.
+
+## [2026-12-12T20:38:09+04:00] HRO 1.4 normalized evidence and provenance
+
+User Prompt:
+Implement only HRO 1.4 — Normalize evidence and provenance. Read existing project documents, loaders, repository, models, tests, and log. Add an immutable per-request evidence graph and machine-readable provenance references joining client scopes/ads/deliveries/reports/limits/A-B/video evidence plus opt-in isolated peer evidence. Reuse repository safeguards, preserve source IDs and raw/parsed temporal data, add synthetic and real integration tests, documentation, roadmap/log updates, no commit, and do not begin HRO 1.5.
+
+Agent Response Summary:
+Built the HRO 1.4 composition layer without changing repository query behavior. Added immutable graph dataclasses for scopes, deliveries, client/peer branches, comparisons, and the full graph; a builder uses the existing cutoff-safe repository and loaded briefs. Peer evidence is explicit opt-in and remains a separate peer branch. Added stable evidence references with source IDs/types/provenance/parents/dates/descriptions, plus deterministic compact trace JSON serialization. The builder rejects missing/mismatched briefs and unresolved delivery/ad relationships. Added synthetic and real-data tests for joins, reports, limits, assignments, video, peer isolation, source-reference uniqueness, immutability, deterministic serialization, empty evidence, and integrity/cross-campaign failures. All acceptance checks passed, so ROADMAP.md marks HRO 1.4 Complete. No datasets, databases, media, metrics, scoring, allocation, creative, AI, HRO 1.5 work, or commits were changed.
+
+Actions:
+- Added code/hro/evidence.py and code/hro/provenance.py; exported graph APIs from code/hro/__init__.py.
+- Added code/tests/test_evidence.py and README graph-building example; marked HRO 1.4 Complete in ROADMAP.md.
+- Ran .venv/bin/python -m unittest discover -s code/tests -v: 33 tests passed; ran py_compile and git diff --check.
+- Built real graphs for case_01, case_02, and case_03 with peer inclusion: invalid_refs=0, client/peer delivery overlap=0, and repeat serialization was deterministic for each case.
+- Did not commit changes. Suggested commit subject: HRO 1.4 - Normalize case evidence with provenance.
+
+Context:
+tool=OpenAI Codex
+model=GPT-5
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used. Scope intentionally stopped after HRO 1.4; HRO 1.5 remains unimplemented.

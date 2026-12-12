@@ -5,6 +5,7 @@ provider integration. Those capabilities are introduced in later stories.
 """
 
 from .config import AppConfig, RepositoryPaths, create_config
+from .evidence import EvidenceGraph, EvidenceGraphBuilder, build_evidence_graph
 from .models import CampaignBrief, IntegrityDiagnostic, MarketingRequest
 from .repository import EvidenceRepository
 
@@ -14,6 +15,9 @@ __all__ = [
     "IntegrityDiagnostic",
     "MarketingRequest",
     "EvidenceRepository",
+    "EvidenceGraph",
+    "EvidenceGraphBuilder",
     "RepositoryPaths",
     "create_config",
+    "build_evidence_graph",
 ]
