@@ -189,3 +189,25 @@ Context:
 tool=OpenAI Codex
 model=GPT-5
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used. Scope intentionally stopped after HRO 1.4; HRO 1.5 remains unimplemented.
+
+## [2026-12-12T20:50:27+04:00] HRO 1.5 creative asset catalog
+
+User Prompt:
+Implement only HRO 1.5 — Index creative assets and references. Read the existing HRO 1.1–1.4 modules and project documents first. Add a safe read-only catalog for exact ad copy/CTA/media pointers, file metadata and hashes, carousel paths, source-cited video timestamp windows, and an optional no-network inspection-cache interface. Add tests and documentation, update roadmap/log only after all criteria pass, do not commit, and do not begin Epic 2.
+
+Agent Response Summary:
+Implemented the HRO 1.5 creative catalog without altering loaders, repository retrieval, evidence normalization, datasets, databases, or media. It consumes an immutable evidence graph and exposes exact supplied copy/CTA/path text, client/peer provenance, safe local media index results, hashes, file sizes, and segment source references with readable offsets. It rejects absolute/traversal paths, makes missing/unsupported/unreadable/not-provided states explicit, and intentionally contains no visual/audio inference or provider call. Added a caller-controlled in-memory cache schema for future inspection metadata only. All acceptance tests and real-media smoke checks passed, so ROADMAP.md marks HRO 1.5 Complete. No API key, network use, generated output, media modification, or commit occurred.
+
+Actions:
+- Read AGENTS.md, HRO 1.5 plan/roadmap/problem statement, evidence/provenance/repository/models, current tests/log, and the supplied catalog/media conventions. Confirmed catalog paths are `media/<brand>/<file>` (including newline-separated carousels) and supplied types are JPEG/MP4.
+- Added code/hro/creative.py with immutable creative/media/segment/cache models, safe media-root confinement, SHA-256 indexing, timestamp formatting, evidence-reference linkage, and no inspection implementation; exported public catalog entry points from code/hro/__init__.py.
+- Added code/tests/test_creative.py and updated code/README.md. Tests cover exact copy/CTA, image/video/carousel paths, hashes, missing/unsupported/traversal paths, segment source IDs/timestamps, client/peer separation, cache provenance, and no fabricated visual descriptions.
+- Ran `.venv/bin/python -m unittest discover -s code/tests -v`: 40 tests passed. Ran `.venv/bin/python -m py_compile code/main.py code/hro/*.py` and `git diff --check`: passed.
+- Ran real-data catalog smoke checks for case_01, case_02, and case_03. All indexed assets were available; client/peer ad overlap was empty and repeated catalog serialization was deterministic. case_01 retained source windows `video-segment_01` 0–3000 ms (`00:00.000`–`00:03.000`), `video-segment_02` 3000–4000 ms, and `video-segment_471` 4000–7800 ms.
+- Two initial manual smoke invocations used an incorrect virtual-environment/module search path and failed before touching data; they were rerun successfully from code/ with `../.venv/bin/python`.
+- Did not commit changes. Suggested commit subject: HRO 1.5 - Index creative evidence safely.
+
+Context:
+tool=OpenAI Codex
+model=GPT-5
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used. Scope intentionally stops after HRO 1.5; Epic 2 remains unimplemented.

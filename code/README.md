@@ -85,3 +85,24 @@ trace_json = graph.to_trace_json()
 The graph preserves source IDs, parent relationships, parsed/raw dates, null
 values, and stable evidence references. It only normalizes already cutoff-safe
 repository records; it performs no metric or allocation calculation.
+
+## HRO 1.5 creative catalog
+
+Index the supplied creative pointers from a graph with no provider, network
+call, or visual interpretation. The catalog preserves exact copy/CTA text and
+original path strings; it only resolves files confined to `dataset/media` and
+records metadata/hashes when they are available.
+
+```python
+from hro.creative import build_creative_catalog
+
+catalog = build_creative_catalog(graph, config.paths.dataset_dir / "media")
+creative = catalog.find("ad_123", provenance="client")
+```
+
+Newline-separated carousel paths become separate `media_assets`. Video segment
+references retain their source IDs and readable offsets such as `00:15.000`.
+Missing, unsupported, unreadable, and unsafe paths remain explicit statuses;
+this module never opens a model or fabricates a visual description. An optional
+in-memory cache schema is available for a future, explicitly configured
+inspector, but this story does not perform inspection calls.
