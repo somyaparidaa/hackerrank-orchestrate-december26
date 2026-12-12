@@ -211,3 +211,25 @@ Context:
 tool=OpenAI Codex
 model=GPT-5
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 virtual environment used. Scope intentionally stops after HRO 1.5; Epic 2 remains unimplemented.
+
+## [2026-12-12T21:31:43+04:00] HRO 2.1 cutoff-safe decision metrics
+
+User Prompt:
+Implement only HRO 2.1 (Begin Epic 2: Marketing Intelligence) following IMPLEMENTATION_PLAN.md. Inspect AGENTS.md, IMPLEMENTATION_PLAN.md, ROADMAP.md, problem_statement.md, code/README.md, Epic 1 modules/tests, and log.txt; establish baseline; implement deterministic cutoff-safe decision metrics with provenance and client/peer isolation; add unit and real-data tests; perform independent adversarial review; update ROADMAP.md, code/README.md, and log.txt; do not commit or start HRO 2.2+.
+
+Agent Response Summary:
+Inspected Epic 1 (HRO 1.1–1.5) modules, tests, and real dataset edge cases across all 37 sample and 500 scored requests. Established a clean baseline (40/40 unit tests passing on `develop` at tag `epic-1`). Implemented `code/hro/metrics.py` with shared `MetricStatus`/`MetricUnit` literals in `code/hro/models.py` and package exports in `code/hro/__init__.py`. The module consumes immutable `EvidenceGraph` instances without duplicating database queries, computes exact `Decimal` metrics (`cost_per_outcome`, `max_confirmed_outcomes`, `net_value` with optional incentive/override terms, percentage `rate`, `outcomes_per_spend`, `net_value_per_dollar`, `projected_outcomes`, `projected_net_value`, video-segment CTA rate, and separately tracked funnel snapshots), enforces `reported_on <= as_of` and outcome-stage matching, excludes non-reconciled operational dashboard exports in favor of signed reconciliations, distinguishes confirmed zero from pending/unavailable/partial_window/projected, evaluates secondary limits using exact unrounded `Decimal` values, keeps client and peer branches strictly isolated, and attaches a reproducible `CalculationRecord` and `EvidenceReference` provenance to every derived metric. Adversarial review caught and fixed four edge cases: auditing secondary `window_days`/`operator`/`limit_pct` inside `CalculationRecord.inputs`, propagating future-only funnel diagnostics, rejecting peer or unknown `delivery_id` keys in `value_overrides`, and separating operational dashboard exports before same-date authoritative conflict detection plus rejecting negative denominators on pending secondary reports. All 55 unit/integration tests pass (including 270/270 exact metric matches across all 37 worked samples) and all 500 scored cases completed deterministically in 0.145s metric-calculation time with zero cutoff leakage, zero client/peer overlap, and zero missing provenance. Updated `ROADMAP.md` (HRO 2.1 Complete) and `code/README.md`. No datasets/media modified and no commit performed.
+
+Actions:
+- Established baseline on `develop` (`epic-1`): `.venv/bin/python -m unittest discover -s code/tests -v` passed 40/40 tests in 1.018s; `py_compile` and `git diff --check` clean.
+- Audited all 537 real requests (`sample_marketing_requests.csv` + `marketing_requests.csv`) and `sample_output.csv`: confirmed `ROUND_HALF_EVEN` (0/270 mismatches vs 10 with `ROUND_HALF_UP`), multi-delivery `(scope_id, ad_id)` pairs, zero-outcome deliveries, pending-superseding-confirmed snapshots, operational dashboard exports, funnel-only partial-window deliveries, and `net_value` requests without `outcome_value_usd`.
+- Added `MetricStatus`, `MetricUnit`, `SUPPORTED_METRIC_STATUSES`, and `SUPPORTED_METRIC_UNITS` to `code/hro/models.py`.
+- Created `code/hro/metrics.py` and exported public metric APIs in `code/hro/__init__.py`.
+- Created `code/tests/test_metrics.py` covering formula tables, rounding/exact limit boundaries, null vs zero, settled vs pending, partial_window and projected statuses, net_value/incentives, invalid/conflicting evidence, temporal cutoffs, client/peer isolation, adversarial review edge cases, and all 37 real worked samples (270 decision_metrics rows).
+- Ran full suite (55/55 passed in 2.096s), `py_compile`, `git diff --check`, and 500-case real-data determinism/provenance/cutoff smoke check (`graph=9.00s`, `metrics=0.145s`, `client_deliveries=1584`, `peer_deliveries=760`, `overlap=0`, `future_leak=0`, `missing_prov=0`).
+- Updated `ROADMAP.md` (HRO 2.1 -> Complete) and documented HRO 2.1 in `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini 4 Neon (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 2.1; HRO 2.2+ not started; no commit performed.

@@ -106,3 +106,26 @@ Missing, unsupported, unreadable, and unsafe paths remain explicit statuses;
 this module never opens a model or fabricates a visual description. An optional
 in-memory cache schema is available for a future, explicitly configured
 inspector, but this story does not perform inspection calls.
+
+## HRO 2.1 decision metrics
+
+Compute deterministic, cutoff-safe primary, secondary, funnel, and video-segment
+metrics directly from an immutable `EvidenceGraph`:
+
+```python
+from hro.metrics import calculate_case_metrics
+
+case_metrics = calculate_case_metrics(graph, include_peer=True)
+client_delivery_metric = case_metrics.for_delivery("delivery_01", provenance="client")
+```
+
+All calculations use exact `Decimal` arithmetic internally (`ROUND_HALF_EVEN`
+for display rounding, exact unrounded comparison for secondary limits), require
+outcome-stage records matching `request.success_event`, exclude non-reconciled
+operational dashboard exports from authoritative qualifying outcomes, keep
+client and peer metrics in separate branches, and preserve `confirmed`,
+`pending`, `unavailable`, `partial_window`, and `projected` statuses without
+coercing unknown values to zero. Every derived metric includes a reproducible
+`CalculationRecord` with exact inputs, formula, source IDs, and
+`EvidenceReference` links. Eligibility, constraint parsing, A/B analysis, and
+allocation remain deferred to HRO 2.2+.

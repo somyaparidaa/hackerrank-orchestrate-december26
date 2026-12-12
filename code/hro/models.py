@@ -12,11 +12,17 @@ from typing import Final, Literal, Mapping
 
 Objective = Literal["cost_per_outcome", "max_confirmed_outcomes", "net_value"]
 SecondaryOperator = Literal["<=", ">="]
+MetricStatus = Literal["confirmed", "pending", "unavailable", "partial_window", "projected"]
+MetricUnit = Literal["USD", "count", "percent", "ratio"]
 
 SUPPORTED_OBJECTIVES: Final[frozenset[str]] = frozenset(
     {"cost_per_outcome", "max_confirmed_outcomes", "net_value"}
 )
 SUPPORTED_SECONDARY_OPERATORS: Final[frozenset[str]] = frozenset({"<=", ">="})
+SUPPORTED_METRIC_STATUSES: Final[frozenset[str]] = frozenset(
+    {"confirmed", "pending", "unavailable", "partial_window", "projected"}
+)
+SUPPORTED_METRIC_UNITS: Final[frozenset[str]] = frozenset({"USD", "count", "percent", "ratio"})
 
 
 @dataclass(frozen=True, slots=True)
