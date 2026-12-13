@@ -133,6 +133,8 @@ from .planner import (
     consolidate_evidence_references,
     render_campaign_plan,
     render_campaign_plan_csv_fields,
+    validate_and_render_campaign_plan,
+    validate_and_render_campaign_plan_csv_fields,
 )
 from .repository import EvidenceRepository
 from .scoring import (
@@ -147,6 +149,16 @@ from .scoring import (
     ScoringProvenanceError,
     score_candidates,
     score_case_graph,
+)
+from .validate import (
+    CampaignPlanValidator,
+    PlanValidationError,
+    PlanValidationResult,
+    RepairAction,
+    RepairCode,
+    ValidationDiagnostic,
+    ValidationSeverity,
+    validate_campaign_plan,
 )
 
 __all__ = [
@@ -164,6 +176,7 @@ __all__ = [
     "CalculationRecord",
     "CampaignBrief",
     "CampaignPlan",
+    "CampaignPlanValidator",
     "CampaignPlanner",
     "CandidateAllocationDecision",
     "CandidateAllocationOutcome",
@@ -239,9 +252,13 @@ __all__ = [
     "PlanProvenanceError",
     "PlanRationaleInputs",
     "PlanSecondaryMetricValue",
+    "PlanValidationError",
+    "PlanValidationResult",
     "PooledMetricsResult",
     "PoolingStatus",
     "QuestionContributionTerms",
+    "RepairAction",
+    "RepairCode",
     "RequestConstraints",
     "RequestDirectiveSpec",
     "ResolvedAdLimit",
@@ -254,6 +271,8 @@ __all__ = [
     "ScopeConstraintSummary",
     "SecondaryMetricResult",
     "TestCostDirective",
+    "ValidationDiagnostic",
+    "ValidationSeverity",
     "WorstCasePendingCohortDirective",
     "EvidenceRepository",
     "EvidenceGraph",
@@ -286,4 +305,7 @@ __all__ = [
     "resolve_ad_limit",
     "score_candidates",
     "score_case_graph",
+    "validate_and_render_campaign_plan",
+    "validate_and_render_campaign_plan_csv_fields",
+    "validate_campaign_plan",
 ]

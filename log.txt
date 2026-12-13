@@ -493,3 +493,42 @@ Context:
 tool=Google Antigravity
 model=Gemini (High)
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.4 remediation; HRO 3.5+ not started; no commit performed.
+
+## [2026-12-13T13:41:00+04:00] HRO 3.5 semantic validation and repair boundaries
+
+User Prompt:
+Implement only HRO 3.5 (Semantic Validation and Repair Boundaries) on `develop` following IMPLEMENTATION_PLAN.md. Verify HRO 3.4 is committed and pushed to `fork/develop`, implement `code/hro/validate.py` and `code/tests/test_validate.py`, integrate the pre-output validation boundary with `CampaignPlan` rendering for HRO 6.1, allow only safe deterministic mechanical repairs while failing closed on every semantic violation with case/field diagnostics, run validation tests, full HRO test suite, all 37 samples and 500 scored cases, adversarial probes, `py_compile`, and `git diff --check`, update ROADMAP.md, code/README.md, and log.txt; do not commit, push, tag, or begin HRO 4.0/4.1 or HRO 6.1.
+
+Agent Response Summary:
+Verified clean `develop` branch at `0c5c7af` (`fork/develop` synced with HRO 3.4). Implemented `code/hro/validate.py` (`ValidationDiagnostic`, `RepairAction`, `PlanValidationError`, `PlanValidationResult`, `CampaignPlanValidator`, `validate_campaign_plan`), added the fail-closed pre-output validation boundaries `validate_and_render_campaign_plan` and `validate_and_render_campaign_plan_csv_fields` in `code/hro/planner.py`, and exported all HRO 3.5 symbols in `code/hro/__init__.py`. The validator independently derives authoritative candidates, scores, and HRO 2.3 comparisons directly from `EvidenceGraph` and verifies allocation/budget/scope/ad/shared-cap/indivisible-block/fixed-bundle integrity, metric status and observed-vs-projected separation, measured-zero vs null semantics, verified worst-case pending secondary bounds (`case_642`), cutoff-safe non-peer provenance and citation coverage, comparison and creative recommendation claims, honest HRO 4.2/4.3 deferred statuses, and rationale/pending-alternative consistency. Only bounded deterministic mechanical repairs (canonical ordering of `decision_metrics`, `comparisons`, `evidence_refs`, `pending_alternatives`, and deduplication of already-verified `source_references`) are permitted when zero semantic errors exist; every semantic violation fails closed with `PlanValidationError`. Added `code/tests/test_validate.py` (7 test methods covering negative invariants, safe mechanical repairs + idempotence, 20-trial randomized property tests, real-case tampering probes on `case_442`/`case_54`/`case_82`, and all 537 real cases). Full suite passes (`142/142` in 67.561s, up from 135; `7/7` in `test_validate.py` in 14.257s; `py_compile` and `git diff --check` clean). Validated all `37/37` worked samples (`errors=0`, `warnings=0`, `repairs=0`, `nondet_or_mutated=0`) and all `500/500` scored requests (`errors=0`, `warnings=0`, `repairs=0`, `nondet_or_mutated=0`). Updated `ROADMAP.md` (HRO 3.5 -> Complete) and `code/README.md`. No commit, push, or tag performed.
+
+Actions:
+- Confirmed clean `develop` baseline at `0c5c7af` (`fork/develop` synced).
+- Created `code/hro/validate.py`, integrated `validate_and_render_campaign_plan` / `validate_and_render_campaign_plan_csv_fields` in `code/hro/planner.py`, and exported HRO 3.5 symbols in `code/hro/__init__.py`.
+- Created `code/tests/test_validate.py` with adversarial negative tests, mechanical-repair & idempotence tests, 20-trial property-based tests, real-case tampering probes (`case_442`, `case_54`, `case_82`, `case_642`, `case_293`, `case_470`), and 537-case idempotence validation.
+- Ran `test_validate.py` (`7/7` in 14.257s), full suite (`142/142` in 67.561s), 537-case audit (`37/37` samples & `500/500` scored valid with `errors=0`, `repairs=0`, `nondet_or_mutated=0`), future-cutoff probe (`cutoff_violation`), `py_compile`, and `git diff --check`.
+- Updated `ROADMAP.md` (HRO 3.5 -> Complete) and documented HRO 3.5 in `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.5 (completing Epic 3); HRO 4.1+ / HRO 6.1 not started; no commit performed.
+
+## [2026-12-13T13:47:00+04:00] HRO 3.5 adversarial-review remediation
+
+User Prompt:
+Remediate the three HIGH-severity findings from the independent HRO 3.5 adversarial review with minimal targeted changes to `code/hro/validate.py` and `code/tests/test_validate.py`: (1) validate `dm.spend_usd == sc.candidate.spend_usd` (`decision_metric_spend_mismatch`) and `dm.qualifying_outcomes == sc.candidate.qualifying_outcomes` (`decision_metric_outcomes_mismatch`); (2) verify claim-supporting evidence identities on funded allocations and decision metrics (must include all authoritative `sc.source_references` identities), analyzed comparisons (must include all authoritative `auth_cmp.source_references` identities plus the matching `ab_test_assignment` ref), and creative recommendations with `evidence_status == "comparison_supported"` (require direct citation of a valid non-`invalid_design` client `ab_test_assignment` reference, removing the `or bool(seen_analyzed_ids)` fallback); (3) enforce `len(plan.allocations) <= auth_max_blocks` independently of `allocation_mode`. Add regression tests for all three findings, run validation tests, full suite, 37-sample and 500-scored audits, `py_compile`, and `git diff --check`, update README and log.txt; do not commit, push, tag, or start HRO 4.x or HRO 6.1.
+
+Agent Response Summary:
+Remediated all three HIGH findings in `code/hro/validate.py` and added `test_remediation_metric_fields_claim_evidence_support_and_mode_independent_max_blocks` in `code/tests/test_validate.py`. All `8/8` validation tests (`14.471s`) and the full HRO suite (`143/143` in 67.507s, up from 142) pass; `py_compile` and `git diff --check` are clean. Re-verified Probes 1–4 are all rejected with exact diagnostics (`decision_metric_spend_mismatch`, `decision_metric_outcomes_mismatch`, `allocation_missing_candidate_evidence`, `comparison_missing_authoritative_evidence`, `comparison_missing_ab_assignment_ref`, `unsupported_comparison_claim`, `max_blocks_exceeded`), legitimate `case_01`/`case_52`/`case_642`/`case_82`/`case_293`/`case_442` plans validate with zero repairs, and all `37/37` worked samples and `500/500` scored plans validate idempotently (`errors=0`, `warnings=0`, `repairs=0`, `nondet_or_mutated=0`). Updated `code/README.md`. No commit, push, or tag performed.
+
+Actions:
+- Updated `code/hro/validate.py`: added `decision_metric_spend_mismatch` and `decision_metric_outcomes_mismatch` checks; added authoritative reference-identity subset checks for allocations (`allocation_missing_candidate_evidence`), decision metrics (`metric_missing_candidate_evidence`), analyzed comparisons (`comparison_missing_authoritative_evidence`, `comparison_missing_ab_assignment_ref`), and strict non-`invalid_design` `ab_test_assignment` direct-citation checks for `comparison_supported` creative recommendations; made `auth_max_blocks` enforcement mode-independent.
+- Updated `code/tests/test_validate.py` with `test_remediation_metric_fields_claim_evidence_support_and_mode_independent_max_blocks`.
+- Ran `test_validate.py` (`8/8` in 14.471s), full suite (`143/143` in 67.507s), Probes 1–4, key real-case checks, 537-case audit (`37/37` samples & `500/500` scored valid with `errors=0`, `repairs=0`, `nondet_or_mutated=0`), `py_compile`, and `git diff --check`.
+- Updated `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.5 remediation; HRO 4.x / HRO 6.1 not started; no commit performed.

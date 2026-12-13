@@ -1420,3 +1420,66 @@ def render_campaign_plan(plan: CampaignPlan) -> dict[str, object]:
 def render_campaign_plan_csv_fields(plan: CampaignPlan) -> dict[str, str]:
     """Render an immutable ``CampaignPlan`` to compact deterministic CSV field strings."""
     return plan.render_output_csv_fields()
+
+
+def validate_and_render_campaign_plan(
+    plan: CampaignPlan,
+    graph: EvidenceGraph,
+    *,
+    allocation_plan: CaseAllocationPlan | None = None,
+    fixed_booking_plan: FixedBookingPlan | None = None,
+    include_peer_benchmarks: bool = True,
+    include_undelivered_campaign_ads: bool = False,
+    allow_mechanical_repairs: bool = True,
+) -> tuple[Any, dict[str, object]]:
+    """Run HRO 3.5 semantic validation before rendering the 8-column output dict.
+
+    Raises ``PlanValidationError`` if any semantic violation is detected so
+    invalid plans can never proceed to output serialization.
+    """
+    from .validate import validate_campaign_plan
+
+    result = validate_campaign_plan(
+        plan,
+        graph,
+        allocation_plan=allocation_plan,
+        fixed_booking_plan=fixed_booking_plan,
+        include_peer_benchmarks=include_peer_benchmarks,
+        include_undelivered_campaign_ads=include_undelivered_campaign_ads,
+        allow_mechanical_repairs=allow_mechanical_repairs,
+        raise_on_error=True,
+    )
+    assert result.validated_plan is not None
+    return result, result.validated_plan.render_output_row()
+
+
+def validate_and_render_campaign_plan_csv_fields(
+    plan: CampaignPlan,
+    graph: EvidenceGraph,
+    *,
+    allocation_plan: CaseAllocationPlan | None = None,
+    fixed_booking_plan: FixedBookingPlan | None = None,
+    include_peer_benchmarks: bool = True,
+    include_undelivered_campaign_ads: bool = False,
+    allow_mechanical_repairs: bool = True,
+) -> tuple[Any, dict[str, str]]:
+    """Run HRO 3.5 semantic validation before rendering compact CSV cells for HRO 6.1.
+
+    Raises ``PlanValidationError`` on any semantic violation; returns both the
+    ``PlanValidationResult`` (with diagnostics/repairs) and the validated CSV
+    field dictionary.
+    """
+    from .validate import validate_campaign_plan
+
+    result = validate_campaign_plan(
+        plan,
+        graph,
+        allocation_plan=allocation_plan,
+        fixed_booking_plan=fixed_booking_plan,
+        include_peer_benchmarks=include_peer_benchmarks,
+        include_undelivered_campaign_ads=include_undelivered_campaign_ads,
+        allow_mechanical_repairs=allow_mechanical_repairs,
+        raise_on_error=True,
+    )
+    assert result.validated_plan is not None
+    return result, result.validated_plan.render_output_csv_fields()

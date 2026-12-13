@@ -367,4 +367,38 @@ emitted where no supported entries exist, explicit dependency status flags
 (`deferred_to_hro_4_2` / `deferred_to_hro_4_3`) are recorded, and typed
 injection hooks validate and render HRO 4.2/4.3 entries once supplied without
 altering rollout allocations or `unallocated_budget_usd`. Semantic validation
-and repair boundaries remain deferred to HRO 3.5.
+and repair boundaries are implemented in HRO 3.5.
+
+## HRO 3.5 semantic validation and repair boundaries
+
+Independently validate every `CampaignPlan` against its underlying
+`EvidenceGraph` (re-deriving authoritative candidate, scoring, and HRO 2.3
+comparison truth directly from the graph) before any plan can reach CSV
+serialization:
+
+```python
+from hro.planner import validate_and_render_campaign_plan_csv_fields
+from hro.validate import validate_campaign_plan
+
+result = validate_campaign_plan(plan, graph, raise_on_error=True)
+result, csv_fields = validate_and_render_campaign_plan_csv_fields(plan, graph)
+```
+
+`CampaignPlanValidator` verifies allocation/budget/cap/block (including
+mode-independent `max_blocks_to_book`)/fixed-bundle integrity, decision-metric
+`spend_usd`, `qualifying_outcomes`, metric status, and observed-versus-projected
+separation, measured `0` versus `null` semantics, verified worst-case pending
+secondary bounds (e.g. `case_642`), cutoff-safe non-peer provenance and
+claim-level evidence support (requiring authoritative candidate references on
+allocations/metrics, authoritative comparison and `ab_test_assignment`
+references on analyzed comparisons, and direct citation of a valid
+non-`invalid_design` `ab_test_assignment` for `comparison_supported` creative
+recommendations), HRO 2.3 comparison fidelity, honest HRO 4.2/4.3 deferred
+statuses, and rationale/pending-alternative consistency. Only safe,
+deterministic mechanical repairs (canonical ordering and deduplication of
+already-verified references) are permitted when zero semantic errors exist;
+every semantic conflict fails closed with `PlanValidationError` carrying
+`case_id`, `field`, `code`, and diagnostic details. Valid HRO 3.4 plans pass
+idempotently with zero repairs. Creative evidence extraction, creative
+recommendations, experiment design, and CSV serialization remain deferred to
+Epics 4–6.

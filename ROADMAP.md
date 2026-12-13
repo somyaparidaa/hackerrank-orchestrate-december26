@@ -17,7 +17,7 @@ Status legend: `Planned` = specified but not implemented. This planning task int
 |  | HRO 3.2 — Score candidates by campaign objective | Complete |
 |  | HRO 3.3 — Allocate budgets under all constraints | Complete |
 |  | HRO 3.4 — Assemble cited campaign plans | Complete |
-|  | HRO 3.5 — Add semantic validation and repair boundaries | Planned |
+|  | HRO 3.5 — Add semantic validation and repair boundaries | Complete |
 | 4. Creative and Experimentation Intelligence | HRO 4.1 — Extract creative evidence for decisions | Planned |
 |  | HRO 4.2 — Produce creative recommendations | Planned |
 |  | HRO 4.3 — Design feasible follow-up experiments | Planned |
