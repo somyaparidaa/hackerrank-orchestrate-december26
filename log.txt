@@ -396,3 +396,42 @@ Context:
 tool=Google Antigravity
 model=Gemini (Medium)
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.2 remediation; HRO 3.3 not started; no commit performed.
+
+## [2026-12-13T11:32:00+04:00] HRO 3.3 constrained budget allocation
+
+User Prompt:
+Implement only HRO 3.3 (Allocate Budgets Under All Constraints) on `develop` following IMPLEMENTATION_PLAN.md. Verify clean Git branch with HRO 3.1 and HRO 3.2 committed, explain the allocator design before coding, implement deterministic constrained rollout budget allocation in `code/hro/allocator.py` with exact `Decimal` arithmetic (respecting total budget, scope/ad caps, capacities, indivisible blocks, active dated shared caps like `case_82`, and combinatorial fixed bundles like `case_293` and `case_442`, keeping test budgets separate from `unallocated_budget_usd`, and excluding non-fundable/peer candidates); add unit, property-style, 37-sample, and 500-scored-request tests in `code/tests/test_allocator.py`; run full suite, `py_compile`, and `git diff --check`; update ROADMAP.md, code/README.md, and log.txt; do not commit, push, tag, or start HRO 3.4.
+
+Agent Response Summary:
+Verified clean `develop` branch at `9adc2b5` (`HRO 3.2 - Score candidates by client objective`) with HRO 3.1 (`942726a`) committed. Implemented `code/hro/allocator.py` (`AllocationMode`, `CandidateAllocationOutcome`, `FixedBundleLeg`, `FixedBookingOption`, `FixedBookingPlan`, `BudgetAllocation`, `CandidateAllocationDecision`, `CaseAllocationPlan`, `BudgetAllocator`, `parse_fixed_booking_plan`, `allocate_budget`, `allocate_case_graph`, `AllocationError`, `AllocationProvenanceError`) and exported all public symbols in `code/hro/__init__.py`. The allocator supports five deterministic zero-dependency exact-`Decimal` regimes: (1) `zero_allocation`, (2) `continuous_ranked` (LP-optimal for disjoint scope caps + global budget + single shared-cap group in HRO 3.2 rank order), (3) `single_indivisible_block` (`max_blocks_to_book=1`), (4) `multi_block_exact` (exact 0-1 branch-and-bound knapsack over whole blocks), and (5) `fixed_bundle_exact` (exact 0-1 subset optimization over fixed non-proratable options enforcing atomic legs, mutual-exclusion overlaps, budget/SQLite caps, combined account-wide secondary limits, and optional per-market secondary caps). Every plan enforces `sum(rollout allocations) + unallocated_budget_usd == budget_usd` without subtracting experiment/test costs and isolates non-fundable peer benchmarks. Added `code/tests/test_allocator.py` (9 test methods including 25-trial randomized property tests). Full suite passes (`125/125` in 41.225s; `py_compile` and `git diff --check` clean). Matched `37/37` worked samples in `sample_output.csv` dollar-for-dollar (`59` rows, `$4,407` allocated + `$1,420` unallocated = `$5,827`, `nondet=0`), and audited all `500` scored requests (`586` allocation rows across `471` continuous, `25` single-block, `2` fixed-bundle, `2` zero-allocation cases; `$63,358` allocated + `$6,778` unallocated = `$70,136`, `nondet=0`), including `case_82` (`ad_135=$72`, `ad_136=$38`, `unallocated=$15`), `case_293` (`Seattle=$60`, `Boston=$60`, `20` orders, `4/40=10.00%`, `unallocated=$0`), and `case_442` (`Seattle=$42`, `Boston=$58`, `17` orders, `2/30=6.67%`, `unallocated=$20`). Updated `ROADMAP.md` (HRO 3.3 -> Complete) and `code/README.md`. No commit, push, or tag performed.
+
+Actions:
+- Verified clean `develop` baseline (`9adc2b5`) and audited all 537 real cases for shared caps, indivisible blocks, and fixed booking bundles.
+- Created `code/hro/allocator.py` and exported HRO 3.3 symbols in `code/hro/__init__.py`.
+- Created `code/tests/test_allocator.py` covering single/multi-candidate allocation, scope/ad caps, capacity limits, indivisible blocks and multi-block 0-1 knapsack, dated shared caps, fixed bundles and infeasible bundles, zero-allocation cases, unsupported/peer exclusion, test-vs-rollout budget separation, exact reconciliation, tie-breaking, 25-trial property tests, all 37 worked samples, `case_82`/`case_293`/`case_442`/`case_470`/`case_429`, and full 500-scored-request invariants.
+- Ran full suite (`125/125` passed in 41.225s), `py_compile`, `git diff --check`, and 537-case determinism/reconciliation audit (`nondet=0`).
+- Updated `ROADMAP.md` (HRO 3.3 -> Complete) and documented HRO 3.3 in `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (Medium)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.3; HRO 3.4+ not started; no commit performed.
+
+## [2026-12-13T12:18:30+04:00] HRO 3.3 critical allocator remediation
+
+User Prompt:
+Implement a narrow remediation of the HRO 3.3 independent review findings without redesigning the allocator: (1) fail closed with `AllocationError` whenever a request carries `custom_fixed_booking_options` and no parsed `FixedBookingPlan` can be obtained (never falling back to `continuous_ranked`), exclude individual bundle/standalone options with non-fundable legs while preserving valid options (returning safe `zero_allocation` if none remain), and test `case_293` and `case_442` through both `allocate_case_graph` and `allocate_budget`; (2) enforce a laminar shared-cap precondition in `_allocate_continuous_ranked` failing closed with `AllocationError` on non-laminar partial overlap while preserving all real laminar shared-cap cases and adding the non-laminar counterexample test; (3) fix `_allocate_multi_block_exact` tie-breaking so lexicographically smaller `(scope_id, ad_variant_id)` wins ties and aggregate duplicate `(scope_id, ad_variant_id)` legs in `_allocate_fixed_bundles`. Verify full suite, 37 worked samples, 500 scored requests, `case_82`/`case_293`/`case_442`, `py_compile`, and `git diff --check`; update `code/README.md` and `log.txt`; do not commit, push, tag, or start HRO 3.4.
+
+Agent Response Summary:
+Applied narrow remediations in `code/hro/allocator.py` and added targeted regression tests in `code/tests/test_allocator.py` (3 new test methods + expanded `case_293`/`case_442` dual-entry-point assertions). Full suite passes (`128/128` in 41.223s, up from 125 baseline; `py_compile` and `git diff --check` clean). Verified exact unchanged results across all `37/37` worked samples (`sample_nondet=0`) and all `500` scored requests (`586` rows across `471` continuous, `25` single-block, `2` fixed-bundle, `2` zero-allocation cases; `18` laminar shared-cap cases supported; `scored_nondet=0`), including `case_82`, `case_293`, and `case_442`. Updated `code/README.md` (`ROADMAP.md` already marks HRO 3.3 Complete). No commit, push, or tag performed.
+
+Actions:
+- Updated `code/hro/allocator.py`: replaced dead `_extract_raw_question_if_bundle` with `_has_custom_fixed_booking_warning` failing closed with `AllocationError` in `BudgetAllocator.allocate` and `allocate_from_table`; updated `parse_fixed_booking_plan` to skip options with non-fundable legs while preserving valid options and returning empty `FixedBookingPlan(options=())` (yielding safe `zero_allocation`) when all parsed options are infeasible; added `_validate_laminar_shared_cap` and multi-group shared-cap guard in `_extract_case_constraints` / `_allocate_continuous_ranked`; flipped `_allocate_multi_block_exact` tie-break key to minimize `(-utility, spent, rank_sig, id_sig)` so lexicographically smaller `(scope_id, ad_variant_id)` wins ties; aggregated duplicate `(scope_id, ad_variant_id)` legs in `_allocate_fixed_bundles`.
+- Updated `code/tests/test_allocator.py`: added `test_remediation_fixed_bundle_fail_closed_partial_legs_and_duplicate_leg_aggregation`, `test_remediation_non_laminar_shared_cap_fails_closed_and_laminar_remains_supported`, `test_remediation_multi_block_exact_lexicographic_tie_break`, and dual-entry-point `case_293`/`case_442` regression checks.
+- Ran full suite (`128/128` passed in 41.223s), 37-sample & 500-scored determinism audit (`37/37` exact, `500` scored / `586` rows / `18` shared-cap cases, `nondet=0`), `py_compile`, and `git diff --check`.
+- Updated `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.3 remediation; HRO 3.4+ not started; no commit performed.

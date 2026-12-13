@@ -290,4 +290,38 @@ audit records (`ScoreCalculation`) and `EvidenceReference` links, breaks ties
 deterministically by exact score, objective-aligned efficiency/sample size,
 secondary-limit safety headroom, and `(scope_id, ad_variant_id)`, and keeps
 peer benchmarks strictly isolated and non-fundable. Constrained budget
-allocation remains deferred to HRO 3.3.
+allocation is implemented in HRO 3.3.
+
+## HRO 3.3 constrained budget allocation
+
+Deterministically allocate rollout budgets from HRO 3.1 candidate tables and
+HRO 3.2 objective-scored tables using exact `Decimal` arithmetic with zero
+external dependencies:
+
+```python
+from hro.allocator import allocate_budget, allocate_case_graph
+
+plan = allocate_case_graph(graph, include_peer_benchmarks=True)
+allocations_json = plan.to_allocations_json_list()
+unallocated = plan.unallocated_budget_usd
+```
+
+The allocator enforces total request budget, per-scope caps, per-ad caps,
+remaining capacities, active cutoff-safe dated shared spend caps (e.g.
+`case_82`; verifying that `{scope_caps, shared_cap, budget}` is laminar before
+running `continuous_ranked` and failing closed with `AllocationError` on
+non-laminar partial overlap or multiple distinct shared-cap groups),
+indivisible booking blocks (both `max_blocks_to_book=1` and exact 0-1
+multi-block knapsack optimization with lexicographically smaller ID
+tie-breaking), and custom fixed combinatorial booking bundles
+(`FixedBookingPlan` / `parse_fixed_booking_plan`, enforcing atomic multi-leg
+selection, mutual-exclusion overlaps, account-wide combined secondary rates,
+optional per-market secondary caps as in `case_293` and `case_442`, per-option
+non-fundable leg exclusion, duplicate `(scope_id, ad_variant_id)` leg
+aggregation, and fail-closed `AllocationError` whenever
+`custom_fixed_booking_options` lacks a parsed `FixedBookingPlan` rather than
+falling back to `continuous_ranked`). Unsupported, ineligible, objective-gated,
+and peer candidates never receive funding. `unallocated_budget_usd` is strictly
+computed as `budget_usd - sum(rollout allocations)` without subtracting
+proposed test budgets. Campaign plan assembly and semantic validation remain
+deferred to HRO 3.4+.
