@@ -435,3 +435,61 @@ Context:
 tool=Google Antigravity
 model=Gemini (High)
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.3 remediation; HRO 3.4+ not started; no commit performed.
+
+## [2026-12-13T13:06:00+04:00] HRO 3.4 evidence-grounded campaign plan assembly
+
+User Prompt:
+Implement only HRO 3.4 (Assemble Evidence-Grounded Campaign Plans) on `develop` following IMPLEMENTATION_PLAN.md and `dataset/output_json.md`. Verify HRO 3.3 is committed and pushed, explain plan dataclasses, rendering interfaces, evidence-reference consolidation, and honest handling of unfinished HRO 4.2/4.3 dependencies before coding; implement `code/hro/planner.py` and `code/tests/test_planner.py` (no fabricated creative recommendations or proposed A/B tests, full non-peer allocation-to-evidence chain, exact budget reconciliation, observed vs projected separation, null vs measured-zero semantics, deterministic rendering); run full unittest suite, 37-sample and 500-scored-request audits, `py_compile`, and `git diff --check`; update ROADMAP.md, code/README.md, and log.txt; do not commit, push, tag, or start HRO 3.5.
+
+Agent Response Summary:
+Verified clean `develop` branch at `0aa8b61` (`fork/develop` synced, HRO 3.3 committed and pushed). Implemented `code/hro/planner.py` (`PlanAllocationEntry`, `PlanMetricValue`, `PlanSecondaryMetricValue`, `PlanDecisionMetricEntry`, `PlanCreativeRecommendation`, `PlanComparisonEntry`, `PlanEvidenceRefEntry`, `PendingAlternativeSummary`, `PlanRationaleInputs`, `CampaignPlan`, `CampaignPlanner`, `build_campaign_plan`, `consolidate_evidence_references`, `render_campaign_plan`, `render_campaign_plan_csv_fields`, `PlanAssemblyError`, `PlanProvenanceError`) and exported all public symbols in `code/hro/__init__.py`. Every funded allocation verifies exact linkage to a fundable HRO 3.2 candidate, HRO 3.3 amount, and non-peer `EvidenceReference` records in `graph.references`. Observed and permitted `projected` metrics remain explicitly separated (`observed_primary` retained alongside `status="projected"`), pending/unavailable values serialize as JSON `null` while measured `0` stays `0`, completed HRO 2.3 client comparisons serialize to `comparisons_json`, and unfinished HRO 4.2/4.3 dependencies emit `[]` with explicit `deferred_to_hro_4_2`/`deferred_to_hro_4_3` status flags and validated injection hooks (never altering rollout allocations or `unallocated_budget_usd`). Added `code/tests/test_planner.py` (6 test methods covering all 14 required scenarios + 37 worked samples + 500 scored requests). Full suite passes (`134/134` in 53.000s, up from 128 baseline; `py_compile` and `git diff --check` clean). Audited all `37` worked samples (`59` allocations, `526` decision metrics, `2` analyzed comparisons, `1,932` consolidated non-peer evidence refs, `31` pending-alternative cases, `2` zero-allocation cases, `nondet=0`) and all `500` scored requests (`586` allocations, `1,574` decision metrics, `96` analyzed comparisons, `8,384` consolidated non-peer evidence refs, `20` projected cases, `42` pending-alternative cases, `2` zero-allocation cases, `nondet=0`). Updated `ROADMAP.md` (HRO 3.4 -> Complete) and `code/README.md`. No commit, push, or tag performed.
+
+Actions:
+- Confirmed clean `develop` baseline at `0aa8b61` (`fork/develop` synced) and inspected `dataset/output_json.md`, `dataset/sample_output.csv`, `comparisons.py`, `creative.py`, `scoring.py`, `candidates.py`, `evidence.py`, and `provenance.py`.
+- Created `code/hro/planner.py` and exported HRO 3.4 public symbols in `code/hro/__init__.py`.
+- Created `code/tests/test_planner.py` covering real `case_01` complete chain + `CreativeCatalog` trace, zero-allocation / pending / unavailable / measured-zero semantics, observed-vs-projected metrics, HRO 4.2/4.3 injection hooks + test-cost isolation, evidence deduplication, peer/cross-case/invalid-linkage rejection, all 37 worked samples, and all 500 scored requests.
+- Ran full suite (`134/134` passed in 53.000s), 537-case plan audit (`nondet=0`), `py_compile`, and `git diff --check`.
+- Updated `ROADMAP.md` (HRO 3.4 -> Complete) and documented HRO 3.4 in `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.4; HRO 3.5+ not started; no commit performed.
+
+## [2026-12-13T13:18:00+04:00] HRO 3.4 independent review remediation
+
+User Prompt:
+Remediate the three findings from the independent HRO 3.4 review with minimal targeted changes: (1) preserve worst-case pending secondary pass (`meets_limit=True` from `sc.secondary_limit_passed` while keeping `status="pending"` and `value=None` and rendering `"pass via worst-case bound"` in rationale, tested on real `case_642`); (2) validate cumulative per-scope (`scope_max_spend_usd`), per-ad (`ad_limit_max_spend_usd`), and active shared spend caps (`active_shared_cap_usd`) across all resolved allocations in `CampaignPlanner.build_plan`, raising `PlanAssemblyError` on violations while passing valid boundary allocations; (3) derive internal `source_ids` strictly from verified references rather than retaining unverified caller strings. Run planner tests, full suite, 37-sample and 500-scored audits, `py_compile`, and `git diff --check`; update `code/README.md` and `log.txt`; do not commit, push, tag, or start HRO 3.5.
+
+Agent Response Summary:
+Remediated all three findings in `code/hro/planner.py` and added focused regression tests in `code/tests/test_planner.py` (`test_remediation_cumulative_caps_boundary_allocations_and_unverified_source_ids` plus real `case_642` worst-case pending bound assertions). Full suite passes (`135/135` in 52.426s, up from 134; `7/7` in `test_planner.py`; `py_compile` and `git diff --check` clean). Re-audited all `37` worked samples (`59` allocations, `526` decision metrics, `2` analyzed comparisons, `1,932` refs, `drift=0`, `peer_leak=0`, `nondet=0`) and all `500` scored requests (`586` allocations, `1,574` decision metrics, `96` analyzed comparisons, `8,384` refs, `drift=0`, `peer_leak=0`, `nondet=0`), confirming `case_642` funded `ad_191`/`scope_1462` now emits `status="pending"`, `value=null`, `meets_limit=true`, and `"pass via worst-case bound"` in rationale. Updated `code/README.md` (`ROADMAP.md` already marks HRO 3.4 Complete). No commit, push, or tag performed.
+
+Actions:
+- Updated `code/hro/planner.py`: updated `_build_decision_metric_entry` and `_format_secondary_brief` to preserve `sc.secondary_limit_passed` (`meets_limit=True`) on pending worst-case cohort bounds with `"pass via worst-case bound"` wording; added cumulative per-scope (`scope_max_spend_usd`), per-ad (`ad_limit_max_spend_usd`), and active shared-cap (`active_shared_cap_usd`) validation in `CampaignPlanner.build_plan`; derived `source_ids` strictly from verified `EvidenceReference` records across allocations, metrics, comparisons, and creative recommendations.
+- Updated `code/tests/test_planner.py`: added `test_remediation_cumulative_caps_boundary_allocations_and_unverified_source_ids` and real `case_642` pending worst-case secondary assertions.
+- Ran `test_planner.py` (`7/7` in 11.258s), full suite (`135/135` in 52.426s), 537-case audit (`drift=0`, `peer_leak=0`, `nondet=0`), `py_compile`, and `git diff --check`.
+- Updated `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.4 remediation; HRO 3.5+ not started; no commit performed.
+
+## [2026-12-13T13:27:30+04:00] HRO 3.4 second adversarial-review remediation
+
+User Prompt:
+Fix the three remaining HRO 3.4 adversarial-review findings with minimal changes: (1) always extract the authoritative shared-cap group and active cap from `resolved_score_table.scored_candidates` directives first, reject conflicting directive groups, raise `PlanAssemblyError` if `resolved_allocation_plan` loosens or contradicts the authoritative group/cap, and enforce `min(auth, plan)` cap; (2) in `_build_decision_metric_entry`, preserve measured `sm.meets_limit` when non-None and only set `meets_limit=True` on pending metrics when both `sc.secondary_limit_passed is True` and `sc.secondary_satisfied_by_worst_case_bound is True` (otherwise `None`); (3) replace raw `sc.source_ids` on `PendingAlternativeSummary` with verified `metrics_by_pair[pair].source_ids if pair in metrics_by_pair else ()`. Add regression tests for Probes A/B/C, run planner tests, full suite, 37-sample and 500-scored audits, `py_compile`, and `git diff --check`, update `code/README.md` and `log.txt`; do not commit, push, tag, or start HRO 3.5.
+
+Agent Response Summary:
+Fixed all three remaining findings in `code/hro/planner.py` and added Probes A/B/C regression assertions in `code/tests/test_planner.py`. All `7/7` planner tests (`11.394s`) and the full HRO test suite (`135/135` in 52.427s) pass; `py_compile` and `git diff --check` are clean. Re-verified Probes A (raised cap `$500` and swapped group `('ad_999',)` both raise `PlanAssemblyError`, plus conflicting score-table directive groups raise `PlanAssemblyError`), B (`worst_case=False` renders `meets_limit=None` without `"pass via worst-case bound"`), C (`fake_pending_src_777` stripped from `PendingAlternativeSummary.source_ids`), real `case_642` (`status="pending"`, `value=None`, `meets_limit=True`, `"pass via worst-case bound"`), and all `37/37` worked samples (`59` allocs, `526` metrics, `2` comparisons, `1,932` refs, `drift=0`, `nondet=0`) and `500/500` scored requests (`586` allocs, `1,574` metrics, `96` comparisons, `8,384` refs, `drift=0`, `nondet=0`). Updated `code/README.md`. No commit, push, or tag performed.
+
+Actions:
+- Updated `code/hro/planner.py`: resolved authoritative shared-cap group/cap from `score_table` directives first with contradiction/loosening/conflict guards in `CampaignPlanner.build_plan`; gated pending `meets_limit=True` on both `sc.secondary_limit_passed is True` and `sc.secondary_satisfied_by_worst_case_bound is True` in `_build_decision_metric_entry`; replaced `sc.source_ids` with verified `metrics_by_pair[pair].source_ids` in `PendingAlternativeSummary`.
+- Updated `code/tests/test_planner.py` with Probes A, B, and C assertions.
+- Ran `test_planner.py` (`7/7` in 11.394s), full suite (`135/135` in 52.427s), Probes A/B/C + conflicting-group probe, 537-case determinism audit (`drift=0`, `nondet=0`), `py_compile`, and `git diff --check`.
+- Updated `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (High)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.4 remediation; HRO 3.5+ not started; no commit performed.

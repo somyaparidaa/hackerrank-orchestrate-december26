@@ -323,5 +323,48 @@ aggregation, and fail-closed `AllocationError` whenever
 falling back to `continuous_ranked`). Unsupported, ineligible, objective-gated,
 and peer candidates never receive funding. `unallocated_budget_usd` is strictly
 computed as `budget_usd - sum(rollout allocations)` without subtracting
-proposed test budgets. Campaign plan assembly and semantic validation remain
-deferred to HRO 3.4+.
+proposed test budgets. Cited campaign plan assembly is implemented in HRO 3.4;
+semantic validation and repair boundaries remain deferred to HRO 3.5.
+
+## HRO 3.4 evidence-grounded campaign plans
+
+Assemble completed HRO 2.3 comparisons, HRO 3.1/3.2 scored candidates, and
+HRO 3.3 constrained budget allocations into an immutable, citation-verified
+`CampaignPlan` and render it directly to the official eight-column submission
+contract (`dataset/output_json.md`) with zero LLM/network calls:
+
+```python
+from hro.planner import (
+    build_campaign_plan,
+    render_campaign_plan,
+    render_campaign_plan_csv_fields,
+)
+
+plan = build_campaign_plan(graph, include_peer_benchmarks=True)
+row = render_campaign_plan(plan)
+csv_fields = render_campaign_plan_csv_fields(plan)
+```
+
+Every funded allocation is verified against its HRO 3.3 allocation amount,
+fundable HRO 3.2 candidate, cumulative per-scope and authoritative active shared
+spend caps (extracted from `score_table` directives and rejecting contradictory
+or loosened caps on `allocation_plan`), and non-peer `EvidenceReference` chain
+back to `graph.references` (raising `PlanAssemblyError` or `PlanProvenanceError`
+on mismatched, cap-violating, cross-case, peer, or unresolvable inputs, and
+deriving all internal `source_ids` including pending alternatives strictly from
+verified references). `decision_metrics_json` preserves observed versus
+permitted `projected` status separation, sets `meets_limit=true` on pending
+secondary metrics only when both `secondary_limit_passed` and
+`secondary_satisfied_by_worst_case_bound` are verified (keeping
+`status="pending"`, `value=null`, and `"pass via worst-case bound"` rationale
+as in `case_642`), and serializes pending/unavailable values as JSON `null`
+(while preserving measured `0`).
+`evidence_refs_json` is deduplicated and canonically ordered via
+`consolidate_evidence_references`. Unfinished HRO 4.2 (creative
+recommendations) and HRO 4.3 (proposed follow-up experiments) dependencies are
+handled honestly: no recommendations or new tests are fabricated, `[]` is
+emitted where no supported entries exist, explicit dependency status flags
+(`deferred_to_hro_4_2` / `deferred_to_hro_4_3`) are recorded, and typed
+injection hooks validate and render HRO 4.2/4.3 entries once supplied without
+altering rollout allocations or `unallocated_budget_usd`. Semantic validation
+and repair boundaries remain deferred to HRO 3.5.
