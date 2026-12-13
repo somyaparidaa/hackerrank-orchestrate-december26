@@ -14,7 +14,7 @@ Status legend: `Planned` = specified but not implemented. This planning task int
 |  | HRO 2.3 — Analyze completed comparisons and peer benchmarks | Complete |
 |  | HRO 2.4 — Interpret request directives deterministically | Complete |
 | 3. Budget Decision Engine | HRO 3.1 — Derive supported funding candidates | Complete |
-|  | HRO 3.2 — Score candidates by campaign objective | Planned |
+|  | HRO 3.2 — Score candidates by campaign objective | Complete |
 |  | HRO 3.3 — Allocate budgets under all constraints | Planned |
 |  | HRO 3.4 — Assemble cited campaign plans | Planned |
 |  | HRO 3.5 — Add semantic validation and repair boundaries | Planned |

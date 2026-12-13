@@ -97,6 +97,19 @@ from .metrics import (
 )
 from .models import CampaignBrief, IntegrityDiagnostic, MarketingRequest, MetricStatus, MetricUnit
 from .repository import EvidenceRepository
+from .scoring import (
+    CandidateScorer,
+    CaseScoreTable,
+    ObjectiveRankingMetric,
+    ScoreBasis,
+    ScoreCalculation,
+    ScoreDirection,
+    ScoredCandidate,
+    ScoringError,
+    ScoringProvenanceError,
+    score_candidates,
+    score_case_graph,
+)
 
 __all__ = [
     "AdContributionTerm",
@@ -115,11 +128,13 @@ __all__ = [
     "CandidateEligibility",
     "CandidateEvidenceQuality",
     "CandidateProvenanceError",
+    "CandidateScorer",
     "CapacityDirective",
     "CaseCandidateTable",
     "CaseComparisons",
     "CaseEligibility",
     "CaseMetrics",
+    "CaseScoreTable",
     "ComparisonAnalyzer",
     "ComparisonConflictError",
     "ComparisonError",
@@ -155,6 +170,7 @@ __all__ = [
     "MetricValueOverride",
     "MetricsCalculator",
     "ObjectiveDirective",
+    "ObjectiveRankingMetric",
     "OutcomeStageDirective",
     "ParsedLimitTerms",
     "PeerBenchmarkAssessment",
@@ -164,6 +180,12 @@ __all__ = [
     "RequestConstraints",
     "RequestDirectiveSpec",
     "ResolvedAdLimit",
+    "ScoreBasis",
+    "ScoreCalculation",
+    "ScoreDirection",
+    "ScoredCandidate",
+    "ScoringError",
+    "ScoringProvenanceError",
     "ScopeConstraintSummary",
     "SecondaryMetricResult",
     "TestCostDirective",
@@ -190,4 +212,6 @@ __all__ = [
     "parse_request_directives",
     "pool_delivery_metrics",
     "resolve_ad_limit",
+    "score_candidates",
+    "score_case_graph",
 ]

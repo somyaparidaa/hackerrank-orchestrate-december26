@@ -357,3 +357,42 @@ Context:
 tool=Google Antigravity
 model=Gemini (High)
 Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.1; HRO 3.2 not started; no commit performed.
+
+## [2026-12-13T10:42:00+04:00] HRO 3.2 objective-aware candidate scoring
+
+User Prompt:
+Implement only HRO 3.2 (Objective-Aware Candidate Scoring) on `develop` following IMPLEMENTATION_PLAN.md. Verify clean Git branch with HRO 3.1 committed, explain the 7-point scoring design before coding, implement deterministic objective-aware scoring in Python (`code/hro/scoring.py`) supporting `cost_per_outcome`, `max_confirmed_outcomes`, and `net_value` (including signed values, `require_positive_net_value`, permitted spend-scaling forecasts vs observed metrics, hard secondary constraints, provenance, peer isolation, and stable tie-breaking) without implementing HRO 3.3 allocation; add comprehensive unit tests and 37-sample + 500-scored-request audits (including `case_470`, `case_54`, `case_59`); run full regression suite, `py_compile`, and `git diff --check`; update ROADMAP.md, code/README.md, and log.txt; do not commit, push, or tag.
+
+Agent Response Summary:
+Verified clean `develop` branch at `942726a` (`HRO 3.1 - Build supported funding candidates`). Implemented `code/hro/scoring.py` (`ScoreDirection`, `ScoreBasis`, `ObjectiveRankingMetric`, `ScoreCalculation`, `ScoredCandidate`, `CaseScoreTable`, `CandidateScorer`, `score_candidates`, `score_case_graph`, `ScoringError`, `ScoringProvenanceError`) and exported all public symbols in `code/hro/__init__.py`. Scoring applies deterministic `Decimal` objective functions across `cost_per_outcome` (minimize), `max_confirmed_outcomes` (maximize observed outcomes or permitted `ROUND_FLOOR` linear spend-scaling `projected_outcomes` on fixed blocks such as `case_54`), and `net_value` (maximize signed observed `net_value`, explicit per-dollar `net_value_per_dollar` when directed as in `case_12`, or permitted `projected_net_value` as in `case_59` and `case_470`), strictly separating `observed_metric` from `projected_metric` and never fabricating forecasts when `forecast_permitted=False`. Enforces `require_positive_net_value` (`non_positive_net_value` objective gate disqualifying both negative projected bookings on `case_470` while retaining signed scores for explanation), treats secondary-metric limits as hard gates (unsupported/ineligible candidates receive `score_basis="none"`, `score_value=None`, `rank=None`), isolates non-fundable peer benchmarks, and applies multi-level deterministic tie-breaking ending in `(scope_id, ad_variant_id)`. Added `code/tests/test_scoring.py` (9 test methods); full suite passes (`115/115` in 30.319s) with zero regressions across HRO 2.1–3.1. Audited all 37 worked samples (`8.7ms`, 59/59 funded allocations fundable and ranked, `case_12` Midwest `#1` at `$5.39/$`, zero-fundable `case_13`/`case_34`) and all 500 scored requests (`39.2ms`, 1,574 scored candidates: 921 fundable, 2 objective-gated on `case_470`, 52 unsupported, 599 ineligible, 40 projected across 20 forecast cases, zero-fundable `case_429`/`case_470`). Updated `ROADMAP.md` (HRO 3.2 -> Complete) and `code/README.md`. No commit, push, or tag performed.
+
+Actions:
+- Verified clean `develop` baseline (`942726a`) and audited all 37 worked samples and 500 scored requests for objective, forecast, signed-value, per-dollar, and tie-breaking behavior.
+- Created `code/hro/scoring.py` and exported HRO 3.2 symbols in `code/hro/__init__.py`.
+- Created `code/tests/test_scoring.py` covering objective matrix, per-dollar net contribution, positive/zero/negative signed net value, `require_positive_net_value`, forecast permitted vs prohibited, secondary-limit hard gates, missing/pending/partial evidence, exact-precision and multi-level tie-breaking, peer isolation, immutability, deterministic trace JSON, malformed-input guards, all 37 worked samples, `case_470`/`case_54`/`case_59`/`case_36`, and full 500-scored-request invariants.
+- Ran full suite (`115/115` passed in 30.319s), `py_compile`, `git diff --check`, and 537-case scoring benchmark (`sample_37=8.7ms`, `scored_500=39.2ms`).
+- Updated `ROADMAP.md` (HRO 3.2 -> Complete) and documented HRO 3.2 in `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (Medium)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.2; HRO 3.3+ not started; no commit performed.
+
+## [2026-12-13T10:55:00+04:00] HRO 3.2 adversarial review remediation
+
+User Prompt:
+Remediate the three findings from the independent HRO 3.2 adversarial review in `code/hro/scoring.py` and `code/tests/test_scoring.py`: (1) fail closed (`per_dollar_metric_unavailable`, `score_basis="none"`, `score_value=None`, `rank=None`, `can_recommend_funding=False`) instead of mixing raw `USD` net value against `ratio` when per-dollar ranking is requested and `net_value_per_dollar` is missing/unconfirmed; (2) harden direct `score_candidates` input-contract validation (`primary_metric.name == table.objective`, positive `feasible_max_spend_usd`, explicit `secondary_metric.meets_limit` check respecting valid pending worst-case bounds, duplicate `(scope_id, ad_variant_id)` rejection, `directive_spec.case_id` alignment, and fail-closed `require_positive_net_value` table/candidate conflict gating); and (3) fail closed to `score_basis="none"`, `score_value=None`, `rank=None`, `can_recommend_funding=False` when a required forecast method is unsupported or forecast inputs/calculation fail instead of falling back to observed scoring. Run full suite, 37-sample and 500-scored-request audits, `py_compile`, and `git diff --check`; update docs/log.txt; do not commit, push, tag, or start HRO 3.3.
+
+Agent Response Summary:
+Remediated all three findings in `code/hro/scoring.py` and added targeted regression tests covering Probes 1–7 in `code/tests/test_scoring.py` (`test_remediation_probes_unit_mixing_contract_validation_and_forecast_failures`). Full suite passes (`116/116` in 29.471s, up from 115 baseline; `py_compile` and `git diff --check` clean). Verified exact before/after parity across all 37 worked samples (`526` candidates: `96` fundable, `0` gated, `55` unsupported, `375` ineligible, `0` projected, `0` nondeterministic) and all 500 scored requests (`1,574` candidates: `921` fundable, `2` gated on `case_470`, `52` unsupported, `599` ineligible, `40` projected across 20 forecast cases including `case_54`, `case_59`, `case_470`, `0` nondeterministic). Updated `code/README.md` (`ROADMAP.md` already marks HRO 3.2 Complete). No commit, push, or tag performed.
+
+Actions:
+- Updated `code/hro/scoring.py`: added `directive_spec.case_id` and duplicate `(scope_id, ad_variant_id)` guards in `score_table`; added `primary.name != objective`, `non_positive_feasible_spend`, confirmed `secondary_metric.meets_limit` / pending worst-case-bound verification, `conflicting_require_positive_net_value_directive`, `per_dollar_metric_unavailable`, and fail-closed `_build_unscored` returns for `unsupported_forecast_method`, `forecast_requires_settled_secondary`, `forecast_inputs_unavailable`, and `forecast_unavailable` in `_score_one_candidate`.
+- Added `test_remediation_probes_unit_mixing_contract_validation_and_forecast_failures` in `code/tests/test_scoring.py` reproducing Probes 1–7.
+- Ran full suite (`116/116` passed in 29.471s), `py_compile`, `git diff --check`, and 537-case repeated-run determinism audit (`nondet=0`).
+- Updated `code/README.md`.
+
+Context:
+tool=Google Antigravity
+model=Gemini (Medium)
+Branch: develop; worktree: main; parent agent: none. Python 3.11.18 `.venv` used. Scope stops strictly at HRO 3.2 remediation; HRO 3.3 not started; no commit performed.

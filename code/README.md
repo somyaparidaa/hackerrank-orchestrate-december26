@@ -253,5 +253,41 @@ pooled, reconciles `eligibility_status` and `binding_constraints`, and
 records explicit rejection, holdout, and zero-supported-candidate reasons with
 verified `EvidenceReference` links.
 Peer benchmarks remain isolated in `table.peer_benchmarks` with
-`can_drive_funding_decision=False`. Objective-specific scoring and constrained
-budget allocation remain deferred to HRO 3.2 and HRO 3.3.
+`can_drive_funding_decision=False`. Objective-specific scoring is implemented
+in HRO 3.2; constrained budget allocation remains deferred to HRO 3.3.
+
+## HRO 3.2 objective-aware candidate scoring
+
+Deterministically score and rank every candidate in an immutable
+`CaseCandidateTable` under the client's stated objective
+(`cost_per_outcome`, `max_confirmed_outcomes`, or `net_value`) without
+performing budget allocation or making LLM/network calls:
+
+```python
+from hro.scoring import score_candidates, score_case_graph
+
+score_table = score_candidates(candidate_table)
+top = score_table.top_candidate
+trace_json = score_table.to_trace_json()
+```
+
+Scoring treats the secondary-metric limit as a hard constraint (unsupported and
+ineligible candidates receive `score_basis="none"`, `score_value=None`, and
+`rank=None`), strictly separates observed metrics from permitted linear
+spend-scaling forecasts (never inferring projections when `forecast_permitted`
+is `False`, failing closed to `score_basis="none"` if a required forecast
+method is unsupported or its inputs are unavailable, and using HRO 2.1's
+`calculate_projected_outcomes` and `calculate_projected_net_value` with
+`ROUND_FLOOR` when permitted), validates direct `CaseCandidateTable` input
+contracts (objective/metric-name alignment, positive feasible spend, confirmed
+secondary pass or pending worst-case bound, unique `(scope_id, ad_variant_id)`
+pairs, and table/candidate `require_positive_net_value` agreement), enforces
+objective-level directives (`require_positive_net_value` gating non-positive
+net value candidates out of `fundable_candidates`, and failing closed with
+`per_dollar_metric_unavailable` rather than mixing `USD` and `ratio` units when
+per-dollar net contribution ranking is requested), preserves exact `Decimal`
+audit records (`ScoreCalculation`) and `EvidenceReference` links, breaks ties
+deterministically by exact score, objective-aligned efficiency/sample size,
+secondary-limit safety headroom, and `(scope_id, ad_variant_id)`, and keeps
+peer benchmarks strictly isolated and non-fundable. Constrained budget
+allocation remains deferred to HRO 3.3.
